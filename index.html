@@ -2712,6 +2712,48 @@ html { scrollbar-gutter: stable; }
 img.ticket-poster:not(.is-loaded), img.wt-img:not(.is-loaded), .wr-poster-img img:not(.is-loaded), #synopsisPoster:not(.is-loaded) { visibility:hidden; }
 img.ticket-poster.is-loaded, img.wt-img.is-loaded, .wr-poster-img img.is-loaded, #synopsisPoster.is-loaded { animation: imgIn .35s ease; }
 @keyframes imgIn { from { opacity:0; } }
+
+/* ===== ไอคอนชอบบนตั๋ว (A–E) ===== */
+.stamp svg { display:block; fill:currentColor; }
+.stamp.lk-b { width:auto !important; height:auto !important; border:none !important; background:none !important; border-radius:0 !important; }
+.stamp.lk-b svg { width:26px; height:26px; }
+.stamp.lk-b.liked { color:var(--red); filter:drop-shadow(0 0 7px rgba(229,9,20,.55)); }
+.stamp.lk-b.neutral svg { fill:none; stroke:currentColor; stroke-width:1.8; }
+.stamp.lk-c { width:auto !important; height:auto !important; border-radius:999px !important; padding:5px 12px !important; border-width:1.5px !important;
+  font:700 .78rem 'Anuphan','Inter',sans-serif !important; gap:4px; white-space:nowrap; }
+.stamp.lk-c .lk-mini { font-size:.8em; }
+.stamp.lk-c.neutral { border-color:var(--border) !important; }
+.stamp.lk-d { width:auto !important; height:auto !important; border-radius:6px !important; padding:3px 8px !important; border:2px solid currentColor !important;
+  background:none !important; font:800 .74rem 'Inter',sans-serif !important; letter-spacing:.14em; transform:rotate(-10deg);
+  box-shadow:inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px currentColor; }
+.stamp.lk-d.neutral { opacity:.55; }
+.stamp.lk-e svg { width:18px; height:18px; }
+.stamp.lk-e.neutral svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+@media (hover:hover) and (pointer:fine) {
+  .ticket:hover .stamp.lk-d { transform:rotate(-10deg) scale(1.08); }
+  .ticket:hover .stamp.lk-b { transform:scale(1.12); }
+}
+@media (max-width:860px) {
+  body:is(.cards-a,.cards-b,.cards-c) #view-detail .stamp.lk-b svg { width:22px; height:22px; }
+  body:is(.cards-a,.cards-b,.cards-c) #view-detail .stamp.lk-c { padding:3px 9px !important; font-size:.68rem !important; }
+  body:is(.cards-a,.cards-b,.cards-c) #view-detail .stamp.lk-d { padding:2px 6px !important; font-size:.6rem !important; letter-spacing:.1em; }
+  body:is(.cards-a,.cards-b,.cards-c) #view-detail .stamp.lk-e svg { width:15px; height:15px; }
+}
+/* ตัวอย่างใน Settings */
+.like-opt-grid.poster-opt-grid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; max-width:900px; }
+.like-opt-grid .mode-card { width:auto; min-width:0; }
+.lk-preview { height:64px; border-radius:10px; background:var(--surface-soft); display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:10px; }
+.lk-preview .stamp { background-color:transparent; }
+.lk-preview .stamp.liked:not(.lk-b):not(.lk-d) { background:var(--red-soft); }
+.lk-preview .stamp.lk-d { box-shadow:inset 0 0 0 2px var(--surface-soft), inset 0 0 0 3.5px currentColor; }
+@media (max-width:860px) {
+  .like-opt-grid.poster-opt-grid { grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+  #view-mode .lk-preview { height:54px; gap:8px; margin-bottom:7px; }
+  #view-mode .lk-preview .stamp:not(.lk-c):not(.lk-d):not(.lk-b) { width:30px; height:30px; font-size:.9rem; }
+  #view-mode .lk-preview .stamp.lk-c { padding:3px 8px !important; font-size:.62rem !important; }
+  #view-mode .lk-preview .stamp.lk-d { padding:2px 5px !important; font-size:.55rem !important; }
+  #view-mode .lk-preview .stamp.lk-b svg { width:20px; height:20px; }
+}
 /* ===== Settings: ตัวเลือกโปสเตอร์บนตั๋ว ===== */
 .poster-opt-note { margin:-4px 0 14px; font-size:0.8rem; color:var(--text-dim); }
 .poster-opt-grid { display:flex; gap:16px; flex-wrap:wrap; }
@@ -3563,6 +3605,47 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
             </div>
           </button>
         </div>
+        <div class="users-topbar" style="margin-top:28px;">
+          <h2 class="users-heading">ไอคอนชอบบนตั๋ว</h2>
+        </div>
+        <p class="poster-opt-note">หน้าตาเครื่องหมาย ชอบ / เฉยๆ บนตั๋วในหน้า Watched (ซ้าย = เฉยๆ, ขวา = ชอบ)</p>
+        <div class="poster-opt-grid like-opt-grid">
+          <button class="mode-card like-opt" data-like-style="a" type="button">
+            <div class="lk-preview"><div class="stamp lk-a neutral"></div><div class="stamp lk-a liked"></div></div>
+            <div class="mode-card-label">
+              <span class="mode-card-name"><span class="pl-letter">A</span><span class="nw">วงกลม + ♥</span></span>
+              <span class="mode-card-check"></span>
+            </div>
+          </button>
+          <button class="mode-card like-opt" data-like-style="b" type="button">
+            <div class="lk-preview"><div class="stamp lk-b neutral"></div><div class="stamp lk-b liked"></div></div>
+            <div class="mode-card-label">
+              <span class="mode-card-name"><span class="pl-letter">B</span><span class="nw">หัวใจ ไม่มีวงกลม</span></span>
+              <span class="mode-card-check"></span>
+            </div>
+          </button>
+          <button class="mode-card like-opt" data-like-style="c" type="button">
+            <div class="lk-preview"><div class="stamp lk-c neutral"></div><div class="stamp lk-c liked"></div></div>
+            <div class="mode-card-label">
+              <span class="mode-card-name"><span class="pl-letter">C</span><span class="nw">ป้าย ชอบ / เฉยๆ</span></span>
+              <span class="mode-card-check"></span>
+            </div>
+          </button>
+          <button class="mode-card like-opt" data-like-style="d" type="button">
+            <div class="lk-preview"><div class="stamp lk-d neutral"></div><div class="stamp lk-d liked"></div></div>
+            <div class="mode-card-label">
+              <span class="mode-card-name"><span class="pl-letter">D</span><span class="nw">ตราประทับ LIKED</span></span>
+              <span class="mode-card-check"></span>
+            </div>
+          </button>
+          <button class="mode-card like-opt" data-like-style="e" type="button">
+            <div class="lk-preview"><div class="stamp lk-e neutral"></div><div class="stamp lk-e liked"></div></div>
+            <div class="mode-card-label">
+              <span class="mode-card-name"><span class="pl-letter">E</span><span class="nw">นิ้วโป้ง</span></span>
+              <span class="mode-card-check"></span>
+            </div>
+          </button>
+        </div>
       </section>
 
       <!-- Settings > Users -->
@@ -3916,6 +3999,35 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     return `<p class="ticket-year">${s.year || ''}${tag}</p>`;
   }
   // หน้าตาตั๋วบนมือถือ — เลือกได้ใน Settings → Mode (จำค่าไว้ในเบราว์เซอร์นี้)
+  // ไอคอนชอบบนตั๋ว — เลือกได้ใน Settings → Mode
+  const LIKE_STYLES = ['a','b','c','d','e'];
+  const LIKE_STYLE_KEY = 'ktracker_like_style';
+  let likeStyle = 'a';
+  try { const v = localStorage.getItem(LIKE_STYLE_KEY); if (LIKE_STYLES.includes(v)) likeStyle = v; } catch(e) {}
+  const LK_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 4.6 2.6.9-1.5 2.5-2.6 4.6-2.6 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+  const LK_THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h4v11H2zM8 21V10l5.2-7.3c.9-1.2 2.8-.6 2.8.9V8h4.6c1.4 0 2.4 1.3 2.1 2.6l-1.8 8.2c-.2 1.3-1.4 2.2-2.7 2.2H8z"/></svg>';
+  function likeInner(style, liked) {
+    if (style === 'b') return LK_HEART;
+    if (style === 'c') return liked ? '<span class="lk-mini">♥</span>ชอบ' : 'เฉยๆ';
+    if (style === 'd') return liked ? 'LIKED' : 'SEEN';
+    if (style === 'e') return LK_THUMB;
+    return liked ? '♥' : '♡';
+  }
+  function applyLikeStyle(style, rerender) {
+    if (!LIKE_STYLES.includes(style)) style = 'a';
+    likeStyle = style;
+    try { localStorage.setItem(LIKE_STYLE_KEY, style); } catch(e) {}
+    document.querySelectorAll('.like-opt').forEach(btn => {
+      const on = btn.dataset.likeStyle === style;
+      btn.classList.toggle('active', on);
+      const chk = btn.querySelector('.mode-card-check'); if (chk) chk.textContent = on ? '✓' : '';
+    });
+    if (rerender && typeof render === 'function' && typeof diaryLoaded !== 'undefined' && diaryLoaded) render();
+  }
+  document.querySelectorAll('.like-opt .stamp').forEach(st => { const k = [...st.classList].find(c => c.startsWith('lk-')).slice(3); st.innerHTML = likeInner(k, st.classList.contains('liked')); });
+  applyLikeStyle(likeStyle, false);
+  document.querySelectorAll('.like-opt').forEach(btn => btn.addEventListener('click', () => applyLikeStyle(btn.dataset.likeStyle, true)));
+
   const CARD_LAYOUTS = ['a','b','c'];
   const CARD_LAYOUT_KEY = 'ktracker_card_layout';
   function applyCardLayout(layout) {
@@ -4569,7 +4681,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
         <div class="perforation"></div>
         <div class="ticket-stub">${posterThumbHtml(s,'tp-stub')}
           <span class="ticket-meta">${s.episodes} ตอน</span>
-          <div class="stamp ${s.liked?'liked':'neutral'}">${s.liked?'♥':'♡'}</div>
+          <div class="stamp lk-${likeStyle} ${s.liked?'liked':'neutral'}" title="${s.liked?'ชอบ':'เฉยๆ'}">${likeInner(likeStyle, s.liked)}</div>
         </div>`;
       frag.appendChild(card);
     });
