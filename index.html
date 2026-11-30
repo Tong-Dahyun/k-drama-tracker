@@ -935,8 +935,6 @@
     contain-intrinsic-size: auto 300px;
   }
 
-  .ticket:hover,
-  article.ticket:hover,
   .ticket.is-hovered {
     will-change: transform;
     transform: translateY(-8px) scale(1.03);
@@ -952,18 +950,12 @@
     border-color: var(--amber);
   }
 
-  .ticket:hover::after {
-    background: transparent;
-  }
-
-  /* Dropped card: amber accent on hover */
-  .ticket.dropped-card:hover {
-    border-color: var(--amber);
-  }
-
-  /* Watchlist card: mint accent on hover */
-  .ticket.watchlist:hover {
-    border-color: var(--blue);
+  /* เอฟเฟกต์ชี้: เฉพาะเครื่องที่มีเมาส์ (จอสัมผัสจะไม่ค้างสถานะ hover หลังแตะ) */
+  @media (hover:hover) and (pointer:fine) {
+    .ticket:hover { will-change: transform; transform: translateY(-8px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.6); border-color: var(--red); }
+    .ticket:hover::after { background: transparent; }
+    .ticket.dropped-card:hover { border-color: var(--amber); }
+    .ticket.watchlist:hover { border-color: var(--blue); }
   }
 
   @keyframes rise {
@@ -1220,7 +1212,7 @@
     white-space: nowrap;
   }
 
-  .ticket:hover .stamp { transform: scale(1.08); }
+  @media (hover:hover) and (pointer:fine) { .ticket:hover .stamp { transform: scale(1.08); } }
 
   /* ---------- Watchlist variant ---------- */
   .ticket.watchlist .perforation { border-top-style: dotted; }
@@ -2695,6 +2687,29 @@
 .start-page-row .sort-select { min-width:220px; }
 .start-page-note { font-size:.78rem; color:var(--text-dim); }
 @media (max-width:860px) { .start-page-row .sort-select { flex:1 1 100%; min-width:0; } }
+
+/* ===== ป๊อปอัป: ปิดแบบค่อยๆ หาย + มือถือเป็น bottom sheet ===== */
+.modal-overlay.is-closing { animation: overlayOut .16s ease forwards !important; pointer-events:none; }
+.modal-overlay.is-closing .modal-box { animation: modalOut .16s ease forwards !important; }
+@keyframes overlayOut { from { background: rgba(0,0,0,.6); } to { background: rgba(0,0,0,0); } }
+@keyframes modalOut { from { opacity:1; transform:none; } to { opacity:0; transform: translateY(10px) scale(.98); } }
+@media (max-width:860px) {
+  .modal-overlay { align-items:flex-end; padding:0; }
+  .modal-overlay .modal-box { width:100%; max-width:none !important; border-radius:20px 20px 0 0; border-bottom:none;
+    max-height:92dvh; padding-bottom:calc(24px + env(safe-area-inset-bottom)); overscroll-behavior:contain;
+    animation: sheetUp .28s cubic-bezier(.2,.8,.2,1) forwards; position:relative; }
+  .modal-overlay .modal-box::before { content:''; display:block; width:40px; height:4px; border-radius:2px; background:var(--border); margin:-12px auto 14px; }
+  .modal-overlay.is-closing .modal-box { animation: sheetDown .2s ease forwards !important; }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform:none; } }
+  @keyframes sheetDown { from { transform:none; } to { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay, .modal-box, .modal-overlay.is-closing, .modal-overlay.is-closing .modal-box { animation-duration:.01s !important; }
+}
+/* ===== โปสเตอร์ค่อยๆ ชัดขึ้นเมื่อโหลดเสร็จ ===== */
+img.ticket-poster:not(.is-loaded), img.wt-img:not(.is-loaded), .wr-poster-img img:not(.is-loaded), #synopsisPoster:not(.is-loaded) { visibility:hidden; }
+img.ticket-poster.is-loaded, img.wt-img.is-loaded, .wr-poster-img img.is-loaded, #synopsisPoster.is-loaded { animation: imgIn .35s ease; }
+@keyframes imgIn { from { opacity:0; } }
 /* ===== Settings: ตัวเลือกโปสเตอร์บนตั๋ว ===== */
 .poster-opt-note { margin:-4px 0 14px; font-size:0.8rem; color:var(--text-dim); }
 .poster-opt-grid { display:flex; gap:16px; flex-wrap:wrap; }
@@ -4949,6 +4964,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     navItems.forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     try { localStorage.setItem(LAST_NAV_KEY, tab.dataset.nav); } catch(e) {}
+    window.__navHistory && window.__navHistory.onNav(tab.dataset.nav);
     const mobileTitle = document.getElementById('mobileTopbarTitle');
     if (mobileTitle) mobileTitle.textContent = tab.textContent.trim();
     closeFilterSheet();
@@ -6772,6 +6788,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     else target = pref;
     const tab = document.querySelector(`.page-tab[data-nav="${target}"]`);
     if (!tab || tab.hidden || target === 'summary') return;
+    if (window.__navHistory) window.__navHistory.replaceNext = true;
     tab.click();
     // หน้า Dashboard ที่ต้องใช้ข้อมูลครบ → วาดใหม่อีกรอบเมื่อโหลดเสร็จ (ถ้ายังอยู่หน้านั้น)
     if (['cast','top','wrapped'].includes(target) && dataLoadingPromise) {
@@ -7168,10 +7185,129 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     if (show) openSynopsisModal(show);
   });
 
+
+  // ============================================================
+  // ความลื่นไหล: ปุ่มย้อนกลับ / ล็อกพื้นหลัง / ปิดป๊อปอัปแบบนุ่ม / รูปค่อยๆ ชัด
+  // ============================================================
+  (function () {
+    const PAGE_NAVS = ['summary','cast','top','wrapped','diary','watchlist','dropped','mode','users'];
+    const modalEls = [...document.querySelectorAll('.modal-overlay')];
+    const resultSheetEl = document.getElementById('resultSheet');
+    const filterSheetEl = document.getElementById('filterSheet');
+    const sidebarEl = document.querySelector('.sidebar');
+    const clickSelf = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const OVERLAYS = [
+      ...modalEls.map(el => ({ id: el.id, el, open: () => !el.hasAttribute('hidden') && !el.classList.contains('is-closing'), close: () => clickSelf(el) })),
+      resultSheetEl && { id: 'resultSheet', el: resultSheetEl, open: () => !resultSheetEl.hidden, close: () => { try { closeResultSheet(); } catch (e) { document.getElementById('resultSheetDim')?.click(); } } },
+      filterSheetEl && { id: 'filterSheet', el: filterSheetEl, open: () => !filterSheetEl.hidden, close: () => { try { closeFilterSheet(); } catch (e) { document.getElementById('filterSheetDim')?.click(); } } },
+      sidebarEl && { id: 'drawer', el: sidebarEl, open: () => sidebarEl.classList.contains('open'), close: () => { try { closeDrawer(); } catch (e) {} } }
+    ].filter(Boolean);
+    const loginOv = document.getElementById('loginOverlay');
+
+    // --- (6) ปิดป๊อปอัปแบบค่อยๆ หาย: ดัก .hidden = true ของ .modal-overlay ---
+    modalEls.forEach(el => {
+      let timer = null;
+      Object.defineProperty(el, 'hidden', {
+        configurable: true,
+        get() { return this.hasAttribute('hidden') || this.classList.contains('is-closing'); },
+        set(v) {
+          if (v) {
+            if (this.hasAttribute('hidden') || this.classList.contains('is-closing')) return;
+            this.classList.add('is-closing');
+            const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (innerWidth <= 860 ? 200 : 160);
+            timer = setTimeout(() => { this.classList.remove('is-closing'); this.setAttribute('hidden', ''); timer = null; }, ms);
+          } else {
+            if (timer) { clearTimeout(timer); timer = null; }
+            this.classList.remove('is-closing'); this.removeAttribute('hidden');
+          }
+        }
+      });
+    });
+
+    // --- (1) ปุ่มย้อนกลับ ---
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const stack = [];          // ป๊อปอัป/แผงที่เปิดอยู่ ตามลำดับ
+    let ignorePops = 0;
+    const curNav = () => document.querySelector('.page-tab.active[data-nav]')?.dataset.nav || 'summary';
+    window.__navHistory = {
+      fromPop: false,
+      replaceNext: false,
+      onNav(nav) {                           // เรียกจาก handler ของเมนู
+        if (this.fromPop) return;
+        const st = { nav };
+        const topOv = history.state && history.state.ov;
+        const topStillOpen = topOv && OVERLAYS.some(o => o.id === topOv && o.open());
+        if (this.replaceNext || topStillOpen) { history.replaceState(st, ''); this.replaceNext = false; }
+        else if (!history.state || history.state.nav !== nav || history.state.ov) history.pushState(st, '');
+      }
+    };
+    history.replaceState({ nav: curNav() }, '');
+
+    function sync() {
+      const opened = [], closed = [];
+      OVERLAYS.forEach(o => {
+        const isOpen = o.open(), i = stack.indexOf(o.id);
+        if (isOpen && i === -1) opened.push(o);
+        else if (!isOpen && i !== -1) closed.push(o);
+      });
+      closed.forEach(o => stack.splice(stack.indexOf(o.id), 1));
+      let backs = 0;
+      closed.forEach(o => { if (history.state && history.state.ov === o.id) backs++; });
+      // ปิดแล้วเปิดอันใหม่ทันที (เช่น ย้าย → แก้ไข) → ใช้ entry เดิมแทน
+      opened.forEach(o => {
+        stack.push(o.id);
+        const st = { ov: o.id, nav: curNav() };
+        if (backs > 0) { history.replaceState(st, ''); backs--; } else history.pushState(st, '');
+      });
+      if (backs > 0) { ignorePops += backs; history.go(-backs); }
+      // --- (4) ล็อกพื้นหลังเมื่อมีป๊อปอัป/แผงเปิดอยู่ ---
+      const anyOpen = OVERLAYS.some(o => o.open()) || (loginOv && !loginOv.hidden && getComputedStyle(loginOv).display !== 'none');
+      document.body.style.overflow = anyOpen ? 'hidden' : '';
+      document.documentElement.style.overscrollBehavior = anyOpen ? 'none' : '';
+    }
+    const mo = new MutationObserver(() => sync());
+    OVERLAYS.forEach(o => mo.observe(o.el, { attributes: true, attributeFilter: ['hidden', 'class'] }));
+
+    window.addEventListener('popstate', e => {
+      if (ignorePops > 0) { ignorePops--; return; }
+      if (stack.length) {                       // ปิดป๊อปอัปบนสุดก่อน
+        const id = stack.pop();
+        const o = OVERLAYS.find(x => x.id === id);
+        if (o && o.open()) o.close();
+        return;
+      }
+      const nav = (e.state && e.state.nav) || 'summary';
+      if (!PAGE_NAVS.includes(nav) || nav === curNav()) return;
+      const tab = document.querySelector(`.page-tab[data-nav="${nav}"]`);
+      if (!tab || tab.hidden) return;
+      window.__navHistory.fromPop = true;
+      try { tab.click(); } finally { window.__navHistory.fromPop = false; }
+    });
+
+    // --- (7) โปสเตอร์ค่อยๆ ชัด ---
+    const IMG_SEL = 'img.ticket-poster, img.wt-img, .wr-poster-img img, #synopsisPoster';
+    const markIfReady = img => { if (img.complete && img.naturalWidth) img.classList.add('is-loaded'); };
+    document.addEventListener('load', e => { const t = e.target; if (t && t.matches && t.matches(IMG_SEL)) t.classList.add('is-loaded'); }, true);
+    const imo = new MutationObserver(muts => {
+      for (const m of muts) {
+        if (m.type === 'attributes' && m.target.matches && m.target.matches(IMG_SEL)) { m.target.classList.remove('is-loaded'); markIfReady(m.target); continue; }
+        m.addedNodes && m.addedNodes.forEach(n => {
+          if (n.nodeType !== 1) return;
+          if (n.matches(IMG_SEL)) markIfReady(n);
+          n.querySelectorAll && n.querySelectorAll(IMG_SEL).forEach(markIfReady);
+        });
+      }
+    });
+    imo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+    document.querySelectorAll(IMG_SEL).forEach(markIfReady);
+  })();
+
   // ============================================================
   // Ticket hover — ใช้ JS แทน CSS :hover เพราะ animation override
   // ============================================================
+  const canHover = window.matchMedia('(hover:hover) and (pointer:fine)');
   document.addEventListener('mouseover', e => {
+    if (!canHover.matches) return;
     const ticket = e.target.closest('.ticket');
     if (ticket && !ticket.classList.contains('is-hovered')) ticket.classList.add('is-hovered');
   }, { passive: true });
