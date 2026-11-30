@@ -2688,6 +2688,8 @@
 .start-page-note { font-size:.78rem; color:var(--text-dim); }
 @media (max-width:860px) { .start-page-row .sort-select { flex:1 1 100%; min-width:0; } }
 
+/* กันหน้ากว้างขึ้นตอนเปิดป๊อปอัป (แถบเลื่อนหาย → ตั๋วจัดแถวใหม่) */
+html { scrollbar-gutter: stable; }
 /* ===== ป๊อปอัป: ปิดแบบค่อยๆ หาย + มือถือเป็น bottom sheet ===== */
 .modal-overlay.is-closing { animation: overlayOut .16s ease forwards !important; pointer-events:none; }
 .modal-overlay.is-closing .modal-box { animation: modalOut .16s ease forwards !important; }
@@ -7262,7 +7264,14 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
       if (backs > 0) { ignorePops += backs; history.go(-backs); }
       // --- (4) ล็อกพื้นหลังเมื่อมีป๊อปอัป/แผงเปิดอยู่ ---
       const anyOpen = OVERLAYS.some(o => o.open()) || (loginOv && !loginOv.hidden && getComputedStyle(loginOv).display !== 'none');
-      document.body.style.overflow = anyOpen ? 'hidden' : '';
+      // ล็อกที่ <html> (ตัวเลื่อนหลัก) + scrollbar-gutter:stable → แถบเลื่อนหายแต่ความกว้างหน้าไม่เปลี่ยน
+      const root = document.documentElement;
+      if (!CSS.supports('scrollbar-gutter', 'stable')) {
+        if (anyOpen && root.style.overflow !== 'hidden') { const sbw = innerWidth - root.clientWidth; if (sbw > 0) document.body.style.paddingRight = sbw + 'px'; }
+        else if (!anyOpen) document.body.style.paddingRight = '';
+      }
+      root.style.overflow = anyOpen ? 'hidden' : '';
+      document.body.style.overflow = '';
       document.documentElement.style.overscrollBehavior = anyOpen ? 'none' : '';
     }
     const mo = new MutationObserver(() => sync());
