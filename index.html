@@ -1420,7 +1420,7 @@
     background: linear-gradient(90deg, var(--surface-soft) 25%, color-mix(in srgb, var(--surface-soft) 55%, var(--surface)) 50%, var(--surface-soft) 75%);
     background-size: 200% 100%; animation: shimmer 1.4s infinite;
   }
-  body.dash-loading #view-top .top-list-card, body.dash-loading #topSeriesEmpty { display: none; }
+
   body.dash-loading #view-top .top-podium { min-height: 260px; border-radius: 16px;
     background: linear-gradient(90deg, var(--surface) 25%, var(--surface-soft) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
   @media (prefers-reduced-motion: reduce) {
@@ -2754,6 +2754,62 @@ img.ticket-poster.is-loaded, img.wt-img.is-loaded, .wr-poster-img img.is-loaded,
   #view-mode .lk-preview .stamp.lk-d { padding:2px 5px !important; font-size:.55rem !important; }
   #view-mode .lk-preview .stamp.lk-b svg { width:20px; height:20px; }
 }
+/* ===== My Top 10 (Spotlight) ===== */
+
+.tp { --tp-gap:18px; }
+.tp-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:4px 0 22px; }
+.tp-title { margin:0; font:800 2rem/1 'Inter','Anuphan',sans-serif; letter-spacing:-.02em; }
+.tp-title span { color:var(--red); }
+.tp-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.tp-chip { display:inline-flex; align-items:baseline; gap:6px; padding:7px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--border); font-size:.8rem; color:var(--text-soft); }
+.tp-chip b { color:var(--text); font:700 .88rem 'Inter','Anuphan',sans-serif; }
+.tp-pf { display:inline-block; padding:1px 7px; border-radius:5px; font:700 .66rem 'Inter',sans-serif; color:var(--pf); border:1px solid color-mix(in srgb,var(--pf) 60%,transparent); }
+.tp-meta { color:var(--text-dim); font-size:.84rem; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.tp-click { cursor:pointer; }
+.tp-pimg { position:relative; aspect-ratio:2/3; border-radius:12px; overflow:hidden; background:var(--surface-soft); }
+.tp-pimg img, .tp-pimg > div { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.tp-pimg img { z-index:1; }
+.tp-fallback { display:flex; align-items:center; justify-content:center; font:800 2rem 'Inter',sans-serif; color:var(--text-dim); background:linear-gradient(160deg, var(--surface-soft), var(--bg)); }
+/* ---------- V1 Spotlight ---------- */
+.v1-hero { background:#0e0e11; position:relative; border-radius:22px; overflow:hidden; padding:30px; display:grid; grid-template-columns:220px 1fr; gap:30px; align-items:end; min-height:340px; isolation:isolate; border:1px solid var(--border); }
+.v1-hero-bg { position:absolute; inset:-30px; background-size:cover; background-position:center; filter:blur(28px) saturate(1.2); opacity:.55; z-index:-2; }
+.v1-hero::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(10,10,12,.92) 0%, rgba(10,10,12,.7) 55%, rgba(10,10,12,.35) 100%); }
+.v1-hero .tp-pimg { box-shadow:0 20px 50px rgba(0,0,0,.6); border-radius:14px; }
+.v1-rank { font:900 7rem/0.8 'Inter',sans-serif; color:transparent; -webkit-text-stroke:2px var(--red); letter-spacing:-.04em; margin-bottom:10px; }
+.v1-kicker { color:var(--red); font:700 .86rem 'Anuphan','Inter',sans-serif; margin:0 0 6px; }
+.v1-name { margin:0 0 10px; font:800 2.4rem/1.1 'Inter','Anuphan',sans-serif; color:#fff; }
+.v1-syn { margin:12px 0 0; color:rgba(255,255,255,.78); font-size:.92rem; line-height:1.6; max-width:640px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.v1-cast { margin:8px 0 0; color:rgba(255,255,255,.6); font-size:.84rem; }
+.v1-hero .tp-meta { color:rgba(255,255,255,.7); }
+.v1-duo { display:grid; grid-template-columns:1fr 1fr; gap:var(--tp-gap); margin-top:var(--tp-gap); }
+.v1-mid { position:relative; display:grid; grid-template-columns:110px 1fr; gap:18px; padding:18px; border-radius:18px; background:var(--surface); border:1px solid var(--border); overflow:hidden; transition:border-color .15s, transform .15s; }
+.v1-mid:hover { border-color:var(--red); transform:translateY(-2px); }
+.v1-mid > div { position:relative; z-index:1; }
+.v1-mid-rank { z-index:0; position:absolute; right:14px; top:0; font:900 6rem/1 'Inter',sans-serif; color:transparent; -webkit-text-stroke:1.5px color-mix(in srgb,var(--text) 22%,transparent); }
+.v1-mid h3 { margin:6px 0 6px; font:800 1.25rem/1.2 'Inter','Anuphan',sans-serif; position:relative; }
+.v1-mid p { margin:8px 0 0; font-size:.84rem; color:var(--text-soft); line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; position:relative; }
+.v1-label { margin:28px 0 12px; font:700 .9rem 'Anuphan','Inter',sans-serif; color:var(--text-dim); }
+.v1-grid { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:16px; }
+.v1-item { min-width:0; }
+.v1-item .tp-pimg { transition:transform .18s, box-shadow .18s; }
+.v1-item:hover .tp-pimg { transform:translateY(-4px); box-shadow:0 12px 26px rgba(0,0,0,.5); }
+.v1-num { position:absolute; left:8px; bottom:2px; z-index:2; font:900 3.2rem/1 'Inter',sans-serif; color:#fff; -webkit-text-stroke:2px rgba(0,0,0,.6); paint-order:stroke; text-shadow:0 4px 12px rgba(0,0,0,.6); }
+.v1-item h4 { margin:8px 2px 2px; font:700 .86rem/1.3 'Inter','Anuphan',sans-serif; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.v1-item small { margin:0 2px; color:var(--text-dim); font-size:.74rem; }
+@media (max-width:1100px) { .v1-grid { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+@media (max-width:860px) {
+  .tp-title { font-size:1.6rem; }
+  .v1-hero { grid-template-columns:120px 1fr; padding:18px; gap:16px; min-height:0; border-radius:18px; align-items:end; }
+  .v1-rank { font-size:4.2rem; } .v1-name { font-size:1.35rem; } .v1-syn { font-size:.8rem; -webkit-line-clamp:3; grid-column:1/-1; margin:0; }
+  .v1-cast { display:none; }
+  .v1-duo { grid-template-columns:1fr; gap:10px; }
+  .v1-mid { grid-template-columns:84px 1fr; padding:12px; gap:12px; }
+  .v1-mid h3 { font-size:1.05rem; } .v1-mid p { -webkit-line-clamp:2; font-size:.78rem; } .v1-mid-rank { font-size:4.4rem; }
+  .v1-grid { grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px 10px; }
+  .v1-num { font-size:2.4rem; }
+}
+.tp-click:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+.tp-empty { padding:40px 16px; text-align:center; color:var(--text-dim); }
 /* ===== Settings: ตัวเลือกโปสเตอร์บนตั๋ว ===== */
 .poster-opt-note { margin:-4px 0 14px; font-size:0.8rem; color:var(--text-dim); }
 .poster-opt-grid { display:flex; gap:16px; flex-wrap:wrap; }
@@ -3213,21 +3269,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
 
       <!-- Top 10 Series -->
       <section class="view-section" id="view-top">
-        <div class="top-hero">
-          <div>
-            <h2 class="top-hero-title">My Top 10</h2>
-          </div>
-        </div>
-        <div class="top-stats">
-          <div class="top-stat"><p class="summary-label">จัดอันดับแล้ว</p><p class="top-stat-value" id="topStatRated">—</p><p class="summary-sub">เรื่อง</p></div>
-          <div class="top-stat"><p class="summary-label">ปีที่พบบ่อย</p><p class="top-stat-value" id="topStatYear">—</p><p class="summary-sub" id="topStatYearSub"></p></div>
-          <div class="top-stat"><p class="summary-label">แนวที่พบบ่อย</p><p class="top-stat-value top-stat-text" id="topStatGenre">—</p><p class="summary-sub" id="topStatGenreSub"></p></div>
-        </div>
-        <div class="top-podium" id="topPodium"></div>
-        <div class="chart-card top-list-card" id="topListCard">
-          <ol class="top-series-list" id="topSeriesList"></ol>
-        </div>
-        <p class="chart-empty" id="topSeriesEmpty" hidden>ยังไม่มีซีรีส์ที่จัดอันดับ — เพิ่มคอลัมน์ "อันดับ" ในชีต Series แล้วใส่เลข 1-10 ได้เลย</p>
+        <div class="tp" id="topRoot"></div>
       </section>
 
       <!-- Year in Review -->
@@ -5687,9 +5729,8 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
   function setDashLoading() { document.body.classList.toggle('dash-loading', !diaryLoaded); }
   function renderTopSeries() {
     setDashLoading();
-    const list=document.getElementById('topSeriesList'), podium=document.getElementById('topPodium'), empty=document.getElementById('topSeriesEmpty');
-    if(!list||!podium) return;
-    list.innerHTML=''; podium.innerHTML='';
+    const root=document.getElementById('topRoot'); if(!root) return;
+    const E=escAttr;
     // เรียงตามคอลัมน์ "อันดับ" (1 = ดีที่สุด) — ถ้าเลขซ้ำให้เรื่องที่ดูจบล่าสุดขึ้นก่อน
     const ranked=shows.filter(s=>s.type==='series' && s.rank>0).sort((a,b)=>{
         if(a.rank!==b.rank) return a.rank-b.rank;
@@ -5697,52 +5738,37 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
         if(bT!==aT) return bT-aT;
         return (b.no||0)-(a.no||0);
       }).slice(0,10);
-
-    // สถิติสรุป
-    document.getElementById('topStatRated').textContent = diaryLoaded ? `${ranked.length}/10` : '…';
-    const yc={}; ranked.forEach(s=>{ if(s.year) yc[s.year]=(yc[s.year]||0)+1; });
-    const topY=Object.entries(yc).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];
-    document.getElementById('topStatYear').textContent = topY ? topY[0] : '—';
-    document.getElementById('topStatYearSub').textContent = topY ? `${topY[1]} จาก ${ranked.length} เรื่อง` : '';
-    const gc={}; ranked.forEach(s=>s.genres.forEach(g=>{gc[g]=(gc[g]||0)+1;}));
-    const topG=Object.entries(gc).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
-    document.getElementById('topStatGenre').textContent = topG ? topG[0] : '—';
-    document.getElementById('topStatGenreSub').textContent = topG ? `${topG[1]} จาก ${ranked.length} เรื่อง` : '';
-
-    empty.hidden = ranked.length>0 || !diaryLoaded;
-    document.getElementById('topListCard').hidden = ranked.length<=3;
-
-    // โพเดียม (อันดับที่แสดงคือลำดับหลังเรียง — ถ้ายังไม่ครบ 10 เรื่องก็เรียงต่อกันไป)
-    ranked.slice(0,3).forEach((s,i)=>{
-      const card=document.createElement('div'); card.className='podium-card p'+(i+1); card.dataset.title=s.title; card.tabIndex=0; card.setAttribute('role','button'); card.setAttribute('aria-label','อันดับ '+s.rank+' '+s.title);
-      const medal=document.createElement('span'); medal.className='podium-medal'; medal.setAttribute('role','img'); medal.setAttribute('aria-label','อันดับ '+(i+1)); medal.innerHTML=MEDAL_SVG;
-      const pw=document.createElement('div'); pw.className='podium-poster'; pw.appendChild(posterEl(s));
-      const t=document.createElement('p'); t.className='podium-title'; t.textContent=s.title;
-      const m=document.createElement('p'); m.className='podium-meta'; m.textContent=[s.year,s.genres.slice(0,2).join(' · ')].filter(Boolean).join(' · ');
-      card.append(medal,pw,t,m);
-      podium.appendChild(card);
-    });
-
-    // อันดับ 4-10
-    ranked.slice(3).forEach(s=>{
-      const li=document.createElement('li'); li.className='top-series-item'; li.dataset.title=s.title; li.tabIndex=0;
-      const rank=document.createElement('span'); rank.className='top-series-rank'; rank.textContent=s.rank;
-      const pw=document.createElement('span'); pw.className='top-series-poster'; pw.appendChild(posterEl(s));
-      const info=document.createElement('div'); info.className='top-series-info';
-      const t=document.createElement('p'); t.className='top-series-title'; t.textContent=s.title;
-      const m=document.createElement('p'); m.className='top-series-meta'; m.textContent=[s.year,s.genres.slice(0,3).join(' · ')].filter(Boolean).join(' · ');
-      info.append(t,m);
-      li.append(rank,pw,info);
-      list.appendChild(li);
-    });
+    const top=arr=>{ const m={}; arr.forEach(k=>{ m[k]=(m[k]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]||String(b[0]).localeCompare(String(a[0])))[0]; };
+    const topY=top(ranked.map(s=>s.year).filter(Boolean)), topG=top(ranked.flatMap(s=>s.genres));
+    const hasImg=s=>/^https?:\/\//i.test(s.poster||'');
+    const poster=s=>`<div class="tp-pimg">${hasImg(s)?`<img src="${E(s.poster)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:''}<div class="tp-fallback">${E((s.title||'?').charAt(0).toUpperCase())}</div></div>`;
+    const pf=s=>pfList(s).map(n=>`<span class="tp-pf" style="--pf:${platformColor(n)}">${E(n)}</span>`).join('');
+    const meta=s=>`<div class="tp-meta"><span>${s.year||''}</span>${s.genres.length?'<span>·</span><span>'+E(s.genres.slice(0,3).join(' · '))+'</span>':''}${pf(s)}</div>`;
+    const bg=s=>hasImg(s)?` style="background-image:url('${E(s.poster).replace(/'/g,'%27').replace(/\)/g,'%29')}')"`:'';
+    const btn=(s,label)=>`data-title="${E(s.title)}" tabindex="0" role="button" aria-label="${E(label)}"`;
+    let h=`<div class="tp-head"><h2 class="tp-title">My <span>Top 10</span></h2><div class="tp-chips">
+      <span class="tp-chip">จัดอันดับแล้ว <b>${diaryLoaded?ranked.length+'/10':'…'}</b></span>
+      ${topY?`<span class="tp-chip">ปีที่พบบ่อย <b>${E(topY[0])}</b></span>`:''}
+      ${topG?`<span class="tp-chip">แนวที่พบบ่อย <b>${E(topG[0])}</b></span>`:''}</div></div>`;
+    if(!ranked.length){
+      h+= diaryLoaded ? `<p class="tp-empty">ยังไม่มีซีรีส์ที่จัดอันดับ — ใส่เลข 1–10 ในคอลัมน์ "อันดับ" ของชีต Series ได้เลย</p>` : '';
+      root.innerHTML=h; return;
+    }
+    const a=ranked[0];
+    h+=`<div class="v1-hero tp-click" ${btn(a,'อันดับ 1 '+a.title)}><div class="v1-hero-bg"${bg(a)}></div>${poster(a)}<div><div class="v1-rank">1</div><p class="v1-kicker">อันดับหนึ่งในใจ</p><h2 class="v1-name">${E(a.title)}</h2>${meta(a)}${a.cast?`<p class="v1-cast">${E(a.cast)}</p>`:''}${a.synopsis?`<p class="v1-syn">${E(a.synopsis)}</p>`:''}</div></div>`;
+    if(ranked.length>1) h+=`<div class="v1-duo">`+ranked.slice(1,3).map((s,i)=>`<div class="v1-mid tp-click" ${btn(s,'อันดับ '+(i+2)+' '+s.title)}><span class="v1-mid-rank" aria-hidden="true">${i+2}</span>${poster(s)}<div><h3>${E(s.title)}</h3>${meta(s)}${s.synopsis?`<p>${E(s.synopsis)}</p>`:''}</div></div>`).join('')+`</div>`;
+    if(ranked.length>3) h+=`<p class="v1-label">อันดับ 4 – ${ranked.length}</p><div class="v1-grid">`+ranked.slice(3).map((s,i)=>`<div class="v1-item tp-click" ${btn(s,'อันดับ '+(i+4)+' '+s.title)}><div style="position:relative">${poster(s)}<span class="v1-num" aria-hidden="true">${i+4}</span></div><h4>${E(s.title)}</h4><small>${s.year||''}</small></div>`).join('')+`</div>`;
+    root.innerHTML=h;
   }
   function openTopSeriesItem(e){
-    const el=e.target.closest('[data-title]'); if(!el) return;
+    const el=e.target.closest('.tp-click[data-title]'); if(!el) return;
     const show=shows.find(s=>s.title===el.dataset.title);
     if(show) openSynopsisModal(show);
   }
-  document.getElementById('topSeriesList')?.addEventListener('click',openTopSeriesItem);
-  document.getElementById('topPodium')?.addEventListener('click',openTopSeriesItem);
+  document.getElementById('topRoot')?.addEventListener('click',openTopSeriesItem);
+  document.getElementById('topRoot')?.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){ const el=e.target.closest('.tp-click[data-title]'); if(el){ e.preventDefault(); openTopSeriesItem({target:el}); } }
+  });
 
   // คลิก (หรือกด Enter) ที่แถวในตารางรายชื่อ → เปิดเรื่องย่อ
   function openRowSynopsis(row) {
@@ -5755,10 +5781,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     tb.addEventListener('click', e => openRowSynopsis(e.target.closest('tr.row-link')));
     tb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const r = e.target.closest('tr.row-link'); if (r) { e.preventDefault(); openRowSynopsis(r); } } });
   });
-  // My Top 10: กด Enter ที่การ์ด/แถวได้ด้วย
-  ['topSeriesList','topPodium'].forEach(id => document.getElementById(id)?.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { const el = e.target.closest('[data-title]'); if (el) { e.preventDefault(); openTopSeriesItem({ target: el }); } }
-  }));
+
 
   // แพลตฟอร์มที่ดู (หน้า Summary) — ใช้ปุ่ม Series/Variety ของหน้า Summary
   function renderPlatformChart() {
