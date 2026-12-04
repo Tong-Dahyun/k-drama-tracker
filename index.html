@@ -2633,40 +2633,36 @@
 .wr-split-leg { display:flex; justify-content:space-between; gap:8px; font-size:.76rem; color:var(--text-soft); }
 .wr-split-leg span { display:inline-flex; align-items:center; gap:6px; }
 .wr-split-leg span::before { content:''; width:8px; height:8px; border-radius:2px; background:var(--c); }
-.wr-tl { position:relative; margin:8px 0 4px; padding-top:62px; }
-.wr-weeks { display:grid; grid-template-columns:repeat(53,minmax(0,1fr)); align-items:end; gap:2px; min-height:46px; }
-.wr-wk { display:flex; flex-direction:column-reverse; align-items:center; gap:3px; min-width:0; }
-.wr-wk i { width:9px; height:9px; border-radius:50%; background:color-mix(in srgb, var(--text) 30%, transparent); cursor:pointer; transition:transform .15s ease; }
-.wr-wk i.lk { background:var(--red); }
-.wr-axis { height:1px; background:var(--border); margin-top:8px; }
-.wr-mon { display:grid; grid-template-columns:repeat(12,1fr); margin-top:6px; }
-.wr-mon span { font-size:.68rem; color:var(--text-dim); border-left:1px solid var(--border); padding-left:5px; white-space:nowrap; overflow:hidden; }
-.wr-pin { position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; z-index:2; }
-.wr-pin .wr-poster-img { width:34px; border-radius:6px; border:2px solid var(--red); font-size:.8rem; }
-.wr-pin b { font:700 .62rem 'Anuphan',sans-serif; color:var(--text-soft); margin-top:2px; white-space:nowrap; }
-.wr-pin::after { content:''; width:1px; height:12px; background:var(--red); }
-.wr-tl-leg { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.74rem; color:var(--text-dim); margin-top:8px; }
-.wr-tl-leg span { display:inline-flex; align-items:center; gap:6px; }
-.wr-tl-leg span.dot::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--c); }
-.wr-recs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px; }
-.wr-rec { display:flex; gap:12px; align-items:center; padding:12px; border-radius:14px; background:var(--surface-soft); min-width:0; }
-.wr-rec .wr-poster-img { width:48px; flex:0 0 48px; border-radius:7px; font-size:.9rem; }
-.wr-rec p { margin:0; min-width:0; }
-.wr-rec span { display:block; font-size:.72rem; color:var(--text-dim); }
-.wr-rec b { display:block; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text); }
-.wr-rec em { display:block; font-style:normal; font-size:.74rem; color:var(--text-soft); margin-top:2px; }
-.wr-rec .ico { width:48px; height:48px; flex:0 0 48px; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:1px;
-  background:color-mix(in srgb, var(--red) 16%, transparent); color:var(--red); font:800 1.05rem 'Inter',sans-serif; }
-.wr-rec .ico small { font:700 .58rem 'Anuphan',sans-serif; }
+.wr-oc { display:grid; grid-template-columns:minmax(0,1fr) minmax(200px,1.1fr) minmax(0,1fr); align-items:center; gap:18px; margin-top:8px; }
+.wr-oc.solo { grid-template-columns:minmax(0,1fr); }
+.wr-end { position:relative; display:flex; gap:16px; align-items:center; padding:16px; border-radius:18px; overflow:hidden; isolation:isolate; min-width:0; background:#141418; }
+.wr-end.r { flex-direction:row-reverse; text-align:right; }
+.wr-end .bg { position:absolute; inset:-24px; z-index:-2; background-size:cover; background-position:center; filter:blur(22px) saturate(1.3); opacity:.55; }
+.wr-end::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(14,14,17,.5), rgba(14,14,17,.85)); }
+.wr-end.r::after { background:linear-gradient(270deg, rgba(14,14,17,.5), rgba(14,14,17,.85)); }
+.wr-end .wr-poster-img { width:92px; flex:0 0 92px; border-radius:10px; border:none; box-shadow:0 10px 24px rgba(0,0,0,.5); transition:transform .2s ease; }
+.wr-end .wr-poster-img { background:linear-gradient(160deg,#2a2a30,#121216); color:rgba(255,255,255,.4); }
+.wr-end p { margin:0; min-width:0; color:#fff; }
+.wr-end .tag { display:inline-block; padding:3px 10px; border-radius:999px; background:var(--red); color:#fff; font:700 .7rem 'Anuphan',sans-serif; }
+.wr-end b { margin-top:8px; font:800 1.25rem/1.25 'Anuphan','Inter',sans-serif; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.wr-end .meta { display:block; margin-top:4px; font-size:.8rem; color:rgba(255,255,255,.75); }
+.wr-mid { text-align:center; min-width:0; }
+.wr-arrow { position:relative; height:2px; background:linear-gradient(90deg, transparent, var(--red) 20%, var(--red) 80%, transparent); margin:10px 0 14px; }
+.wr-arrow::after { content:''; position:absolute; right:12%; top:-5px; border:6px solid transparent; border-left:9px solid var(--red); border-right:0; }
+.wr-mid .n { font:900 2.4rem/1 'Inter',sans-serif; color:var(--text); }
+.wr-mid .n small { font:600 .9rem 'Anuphan',sans-serif; color:var(--text-soft); margin-left:4px; }
+.wr-mid p { margin:4px 0 0; font-size:.82rem; color:var(--text-soft); }
+.wr-mid .thumbs { display:flex; justify-content:center; margin-top:10px; padding-left:8px; }
+.wr-mid .thumbs > div { width:30px; flex:0 0 30px; margin-left:-8px; }
+.wr-mid .thumbs .wr-poster-img { border:2px solid var(--surface); border-radius:5px; font-size:.6rem; }
 .wr-shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px; margin-top:8px; }
 .wr-shelf .wr-click { position:relative; }
 .wr-shelf p { margin:6px 0 0; font:700 .8rem/1.3 'Anuphan','Inter',sans-serif; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .wr-rank { position:absolute; left:6px; top:6px; z-index:2; background:var(--red); color:var(--on-red,#fff); font:800 .68rem 'Inter',sans-serif; padding:2px 7px; border-radius:6px; }
 @media (hover:hover) and (pointer:fine) {
-  .wr-shelf .wr-click:hover .wr-poster-img, .wr-rec.wr-click:hover .wr-poster-img { border-color:var(--red); }
-  .wr-rec.wr-click:hover { background:color-mix(in srgb, var(--text) 9%, var(--surface)); }
-  .wr-wk i:hover { transform:scale(1.6); }
-  .wr-pin:hover .wr-poster-img { transform:translateY(-2px); }
+  .wr-shelf .wr-click:hover .wr-poster-img { border-color:var(--red); }
+  .wr-end:hover .wr-poster-img { transform:translateY(-3px) rotate(-1.5deg); }
+  .wr-mid .thumbs > div:hover { transform:translateY(-3px); }
   .wr-stack > .wr-click:hover { transform:translateY(-4px); }
 }
 .wr-foot { margin:14px 0 0; font-size:.76rem; color:var(--text-dim); text-align:center; }
@@ -2681,12 +2677,12 @@
   .wr-leg { gap:9px; font-size:.84rem; }
   .wr-mchart { gap:4px; min-height:130px; } .wr-mcol b { font-size:.68rem; } .wr-mcol span { font-size:.58rem; }
   .wr-cast { grid-template-columns:1fr; gap:16px; } .wr-runners { padding:14px 0 0; border-left:none; border-top:1px solid var(--border); }
-  .wr-tl { padding-top:50px; } .wr-weeks { gap:1px; min-height:30px; } .wr-wk { gap:2px; } .wr-wk i { width:5px; height:5px; }
-  .wr-pin .wr-poster-img { width:26px; } .wr-pin b { font-size:.56rem; }
-  .wr-mon span { font-size:.54rem; padding-left:2px; }
-  .wr-recs { grid-template-columns:1fr 1fr; gap:8px; } .wr-rec { padding:10px; gap:10px; }
-  .wr-rec .wr-poster-img, .wr-rec .ico { width:38px; flex-basis:38px; } .wr-rec .ico { height:38px; font-size:.9rem; }
-  .wr-rec b { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:.84rem; line-height:1.3; }
+  .wr-oc { grid-template-columns:1fr; gap:4px; }
+  .wr-end { padding:14px; } .wr-end .wr-poster-img { width:72px; flex-basis:72px; } .wr-end b { font-size:1.1rem; }
+  .wr-end.r { flex-direction:row; text-align:left; } .wr-end.r::after { background:linear-gradient(90deg, rgba(14,14,17,.5), rgba(14,14,17,.85)); }
+  .wr-arrow { width:2px; height:26px; margin:6px auto 8px; background:var(--red); }
+  .wr-arrow::after { right:-5px; top:auto; bottom:-3px; border:6px solid transparent; border-top:9px solid var(--red); border-bottom:0; }
+  .wr-mid { padding-bottom:10px; } .wr-mid .n { font-size:2rem; }
   .wr-split-leg { flex-direction:column; gap:3px; }
   .wr-shelf { gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)); }
   .wr-share-btn span, .wr-share-btn { font-size:.8rem; }
@@ -5367,41 +5363,26 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     tiles.push(`<div class="wr-t ${st.topCast ? 'c2' : 'c4'}"><p class="wr-label">ดูกี่เรื่องในแต่ละเดือน</p>
       <div class="wr-chips"><span class="wr-chip">หนักสุด <b>${WR_MONTHS_FULL[st.peak]}</b></span><span class="wr-chip">เฉลี่ย <b>${(st.total / 12).toFixed(1)}</b> เรื่อง/เดือน</span><span class="wr-chip">ดูต่อเนื่อง <b>${streak}</b> เดือน</span>${activeM < 12 ? `<span class="wr-chip">มีเรื่องดูจบ <b>${activeM}</b>/12 เดือน</span>` : ''}</div>
       <div class="wr-mchart">${st.months.map((n, i) => `<div class="wr-mcol${i === st.peak ? ' pk' : ''}${n ? '' : ' zero'}" title="${WR_MONTHS_FULL[i]}: ${n} เรื่อง"><b>${n}</b><i style="height:${n ? `calc((100% - 42px) * ${Math.max(.06, n / mMax).toFixed(3)})` : '4px'}"></i><span>${WR_MONTHS[i]}</span></div>`).join('')}</div></div>`);
-    // ===== บันทึกของปี: ไทม์ไลน์รายสัปดาห์ + การ์ดสถิติ =====
+    // ===== เปิดปี → ปิดปี =====
     {
-      const DAY = 864e5, start = new Date(Y, 0, 1);
-      const byDate = [...st.list].sort((a,b) => a.watchedDate - b.watchedDate);
-      const weeks = Array.from({ length: 53 }, () => []);
-      byDate.forEach(x => weeks[Math.min(52, Math.max(0, Math.floor((x.watchedDate - start) / DAY / 7)))].push(x));
-      const pos = x => (x.watchedDate - start) / DAY / 365 * 100;
-      const seen = new Set(), pins = [];
-      [[st.first, 'เรื่องแรก'], [st.longest, 'ยาวสุด'], [st.last, 'ล่าสุด']].forEach(([x, l]) => { if (!seen.has(x)) { seen.add(x); pins.push({ x, l, p: pos(x) }); } });
-      pins.sort((a,b) => a.p - b.p).forEach((p, i) => { p.p = Math.min(97, Math.max(3, p.p)); if (i && p.p - pins[i-1].p < 8) p.p = pins[i-1].p + 8; });
-      if (pins.length && pins[pins.length - 1].p > 97) { const sh = pins[pins.length - 1].p - 97; pins.forEach(p => p.p -= sh); }
-      const shortest = [...st.list].filter(x => x.episodes).sort((a,b) => a.episodes - b.episodes || a.watchedDate - b.watchedDate)[0];
-      const oldest = [...st.list].filter(x => Number(x.year) && Number(x.year) < Y).sort((a,b) => a.year - b.year || a.watchedDate - b.watchedDate)[0];
-      let gap = { d: 0 };
-      for (let i = 1; i < byDate.length; i++) { const dd = Math.round((byDate[i].watchedDate - byDate[i-1].watchedDate) / DAY); if (dd > gap.d) gap = { d: dd, a: byDate[i-1].watchedDate, b: byDate[i].watchedDate }; }
-      let burst = { n: 0 };
-      for (let i = 0; i < byDate.length; i++) { let j = i; while (j + 1 < byDate.length && byDate[j+1].watchedDate - byDate[i].watchedDate < 7 * DAY) j++; if (j - i + 1 > burst.n) burst = { n: j - i + 1, a: byDate[i].watchedDate, b: byDate[j].watchedDate }; }
-      const rec = (x, lab, note) => `<div class="wr-rec ${wrClick(x).slice(7)}>${wrPoster(x)}<p><span>${lab}</span><b>${E(x.title)}</b>${note ? `<em>${note}</em>` : ''}</p></div>`;
-      const recI = (ico, lab, big, note) => `<div class="wr-rec"><div class="ico">${ico}</div><p><span>${lab}</span><b>${big}</b>${note ? `<em>${note}</em>` : ''}</p></div>`;
-      const extra = [
-        shortest && shortest !== st.longest ? rec(shortest, 'เรื่องที่สั้นที่สุด', shortest.episodes + ' ตอน · จบไวสุด') : '',
-        oldest ? rec(oldest, 'ย้อนดูเรื่องเก่าที่สุด', `ออกอากาศปี ${oldest.year} · ย้อนไป ${Y - oldest.year} ปี`) : '',
-        gap.d > 1 ? recI(`${gap.d}<small>วัน</small>`, 'ห่างหายนานที่สุด', `ไม่ได้ดูจบ ${gap.d} วัน`, `${wrDate(gap.a)} – ${wrDate(gap.b)}`) : '',
-        burst.n > 1 ? recI(`${burst.n}<small>เรื่อง</small>`, 'ช่วงที่ดูถี่ที่สุด', `ดูจบ ${burst.n} เรื่องใน 7 วัน`, `${wrDate(burst.a)} – ${wrDate(burst.b)}`) : ''
-      ].filter(Boolean);
-      const recs = [rec(st.first, 'เรื่องแรกของปี', wrDate(st.first.watchedDate)), rec(st.longest, 'เรื่องที่ยาวที่สุด', st.longest.episodes + ' ตอน'), rec(st.last, 'เรื่องล่าสุด', wrDate(st.last.watchedDate))].concat(extra).slice(0, 6);
-      tiles.push(`<div class="wr-t c4"><p class="wr-label">บันทึกของปี</p>
-        <div class="wr-tl">
-          ${pins.map(p => `<div class="wr-pin ${wrClick(p.x, true).slice(7)} style="left:${p.p.toFixed(2)}%">${wrPoster(p.x)}<b>${p.l}</b></div>`).join('')}
-          <div class="wr-weeks">${weeks.map(w => `<div class="wr-wk">${w.map(x => `<i class="${x.liked ? 'lk' : ''}" title="${E(x.title)} · ${wrDate(x.watchedDate)}" data-wr-show="${E(x.title)}"></i>`).join('')}</div>`).join('')}</div>
-          <div class="wr-axis"></div>
-          <div class="wr-mon">${WR_MONTHS.map(m => `<span>${m}</span>`).join('')}</div>
-        </div>
-        <div class="wr-tl-leg"><span class="dot" style="--c:var(--red)">ถูกใจ</span><span class="dot" style="--c:color-mix(in srgb, var(--text) 30%, transparent)">เรื่องอื่น</span><span>1 จุด = 1 เรื่อง · แต่ละคอลัมน์คือ 1 สัปดาห์</span></div>
-        <div class="wr-recs">${recs.join('')}</div></div>`);
+      const bgUrl = x => /^https?:\/\//i.test(x.poster || '') ? x.poster.replace(/["'()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')) : '';
+      const endCard = (x, tag, right) => `<div class="wr-end${right ? ' r' : ''} ${wrClick(x).slice(7)}>${bgUrl(x) ? `<div class="bg" style="background-image:url(${E(bgUrl(x))})"></div>` : ''}${wrPoster(x)}
+        <p><span class="tag">${tag}</span><b>${E(x.title)}</b><span class="meta">${[x.episodes ? x.episodes + ' ตอน' : '', ...(x.genres || []).slice(0, 2).map(E)].filter(Boolean).join(' · ')}</span></p></div>`;
+      if (st.first === st.last) {
+        tiles.push(`<div class="wr-t c4"><p class="wr-label">เรื่องเดียวของปี</p><div class="wr-oc solo">${endCard(st.first, 'ดูจบ · ' + wrDate(st.first.watchedDate))}</div></div>`);
+      } else {
+        const DAY = 864e5, gapDays = Math.round((st.last.watchedDate - st.first.watchedDate) / DAY);
+        const mids = [...st.list].sort((a,b) => a.watchedDate - b.watchedDate).slice(1, -1);
+        const step = Math.max(1, Math.ceil(mids.length / 7));
+        const thumbs = mids.filter((_, i) => i % step === 0).slice(0, 7);
+        tiles.push(`<div class="wr-t c4"><p class="wr-label">เปิดปี → ปิดปี</p><div class="wr-oc">
+          ${endCard(st.first, 'เปิดปี · ' + wrDate(st.first.watchedDate))}
+          <div class="wr-mid"><div class="wr-arrow"></div><div class="n">${gapDays.toLocaleString()}<small>วัน</small></div>
+            <p>${mids.length ? `ระหว่างทางดูจบอีก ${mids.length} เรื่อง` : 'ไม่มีเรื่องอื่นระหว่างทาง'}</p>
+            ${thumbs.length ? `<div class="thumbs">${thumbs.map(x => `<div ${wrClick(x, true)}>${wrPoster(x)}</div>`).join('')}</div>` : ''}</div>
+          ${endCard(st.last, 'ปิดปี · ' + wrDate(st.last.watchedDate), true)}
+        </div></div>`);
+      }
     }
     if (st.picks.length) tiles.push(`<div class="wr-t c4"><p class="wr-label">เรื่องโปรดของปี</p><div class="wr-shelf">${st.picks.map(s =>
       `<div ${wrClick(s)}>${wrPoster(s, s.rank ? `<span class="wr-rank">#${s.rank}</span>` : '')}<p>${E(s.title)}</p></div>`).join('')}</div></div>`);
