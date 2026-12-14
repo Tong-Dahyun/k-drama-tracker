@@ -259,8 +259,11 @@
   }
   .view-section.active {
     display: block;
-    animation: fadeIn .22s ease forwards;
+    opacity: 1;
+    animation: vsIn .45s cubic-bezier(.2,.8,.2,1) .06s backwards;
   }
+  @keyframes vsIn { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { .view-section.active { animation: none; } }
   .page-section { display: none; opacity: 0; }
   .page-section.active {
     display: block;
@@ -3111,7 +3114,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
 .glider.no-anim { transition:none !important; }
 /* sidebar */
 .glider.g-nav { background:var(--surface); border-left:3px solid var(--red); border-radius:0 8px 8px 0; }
-.page-tabs.has-glider .page-tab[data-nav] { position:relative; }
+.page-tabs.has-glider .page-tab[data-nav], .page-tabs.has-glider .nav-section-label { position:relative; }
 .page-tabs.has-glider .page-tab.active[data-nav] { background:transparent; border-left-color:transparent; }
 /* pills (ทั้งหมด/ซีรีส์/วาไรตี้) + ปีใน Year in Review */
 .glider.g-pill { background:var(--red); border-radius:8px; }
@@ -3136,6 +3139,139 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
 .flip-ghost { position:absolute !important; margin:0 !important; pointer-events:none !important; z-index:0; animation:none !important;
   transition:opacity .22s ease, transform .22s ease !important; }
 .flip-ghost.out { opacity:0 !important; transform:scale(.94) !important; }
+/* ===== แถบด้านบน: กระจกฝ้า + หดตอนเลื่อน ===== */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mobile-topbar { background:color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); }
+  .detail-topbar { background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); }
+}
+.mobile-topbar { transition:height .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, background-color .25s ease; }
+body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,.22); }
+@media (max-width:860px) {
+  .mobile-menu-btn { transition:top .3s cubic-bezier(.2,.8,.2,1), background .18s, border-color .18s; }
+  .mobile-filter-btn, #view-detail .sidebar-controls.page-section.active .controls-row-1 { transition:top .3s cubic-bezier(.2,.8,.2,1); }
+  .mobile-topbar-title { transition:height .3s cubic-bezier(.2,.8,.2,1), font-size .3s ease; }
+  body.is-scrolled .mobile-menu-btn, body.is-scrolled .mobile-filter-btn,
+  body.is-scrolled #view-detail .sidebar-controls.page-section.active .controls-row-1 { top:5px; }
+  body.is-scrolled .mobile-topbar-title { height:48px; font-size:.92rem; }
+}
+@media (min-width:861px) {
+  .detail-topbar { transition:top .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, background-color .25s ease; }
+  body.is-scrolled .detail-topbar { top:-14px; box-shadow:0 14px 24px -18px rgba(0,0,0,.55); }
+}
+
+/* ===== เปลี่ยนหน้า: หน้าเก่าจางออก หน้าใหม่เลื่อนขึ้น ===== */
+.view-section.vs-leaving { display:block !important; position:absolute; pointer-events:none; z-index:0; animation:vsOut .2s ease forwards !important; }
+@keyframes vsOut { from { opacity:1; } to { opacity:0; } }
+
+/* ===== Year in Review แบบเล่าเรื่อง (มือถือ) ===== */
+.wr-mode { display:none; padding:3px; gap:2px; border:1px solid var(--border); border-radius:10px; background:var(--surface); flex:0 0 auto; }
+.wr-mode button { border:none; background:none; color:var(--text-dim); font:600 .8rem 'Anuphan',sans-serif; padding:6px 12px; border-radius:7px; cursor:pointer; }
+.wr-mode button.active { background:var(--surface-soft); color:var(--text); }
+.wr-mode.has-glider > button { position:relative; }
+.wr-mode.has-glider > button.active { background:transparent; }
+.ws-story { display:none; }
+@media (max-width:860px) {
+  .wr-toolbar { gap:8px; }
+  .wr-years { flex:1 0 100%; }
+  .wr-mode { display:inline-flex; }
+  .wr-toolbar .wr-share-btn { margin-left:auto; }
+  #view-wrapped.ws-on .ws-story { display:block; }
+  #view-wrapped.ws-on :is(.wr-hero, .wr-bento) { display:none; }
+  html:has(#view-wrapped.active.ws-on) { scroll-snap-type:y proximity; }
+  #view-wrapped.ws-on .wr-toolbar { scroll-snap-align:start; scroll-margin-top:70px; }
+}
+.ws-p { position:relative; isolation:isolate; overflow:hidden; min-height:calc(100vh - 140px); min-height:calc(100svh - 140px); margin-bottom:14px; padding:30px 22px;
+  border-radius:24px; display:flex; flex-direction:column; justify-content:center; color:#fff; background:var(--ws-bg, #111114);
+  scroll-snap-align:start; scroll-margin-top:62px; }
+.ws-p p { margin:0; }
+.ws-k { align-self:flex-start; display:inline-flex; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,.14); font:700 .76rem 'Anuphan',sans-serif; color:#fff; margin-bottom:18px !important; }
+.ws-lead { font:600 1.12rem/1.5 'Anuphan',sans-serif; color:rgba(255,255,255,.86); }
+.ws-big { font:800 clamp(4.4rem, 25vw, 7rem)/1 'Inter',sans-serif; letter-spacing:-.04em; margin:6px 0 2px !important; overflow-wrap:anywhere; }
+.ws-big small { font:600 1.1rem 'Anuphan',sans-serif; letter-spacing:0; margin-left:8px; color:rgba(255,255,255,.85); }
+.ws-word { font:800 clamp(2.1rem, 10.5vw, 3.1rem)/1.2 'Anuphan','Inter',sans-serif; margin:8px 0 4px !important; overflow-wrap:anywhere; }
+.ws-sub { font:500 .95rem/1.55 'Anuphan',sans-serif; color:rgba(255,255,255,.75); margin-top:10px !important; }
+.ws-pill { align-self:flex-start; margin-top:16px; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.14); font:700 .82rem 'Inter','Anuphan',sans-serif; }
+/* intro */
+.ws-intro { --ws-bg:radial-gradient(120% 90% at 50% 0%, #4a0a10 0%, #0c0c0f 70%); text-align:left; }
+.ws-intro .wr-mosaic { opacity:.42; grid-template-columns:repeat(6,1fr); }
+.ws-intro::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(10,10,12,.55), rgba(10,10,12,.92) 70%); }
+.ws-intro .ws-k { background:var(--red); }
+.ws-hint { position:absolute; left:0; right:0; bottom:18px; text-align:center; font:600 .78rem 'Anuphan',sans-serif; color:rgba(255,255,255,.6); }
+.ws-hint i { display:block; width:10px; height:10px; margin:6px auto 0; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); animation:wsBob 1.6s ease-in-out infinite; }
+@keyframes wsBob { 50% { transform:translateY(5px) rotate(45deg); } }
+/* สีพื้นแต่ละหน้า */
+.ws-hours { --ws-bg:linear-gradient(160deg, var(--red), #4d0308); }
+.ws-liked { --ws-bg:linear-gradient(160deg, #3a0f24, #0f0a10); }
+.ws-genre { --ws-bg:linear-gradient(160deg, #2a1456, #0d0a1a); }
+.ws-fresh { --ws-bg:linear-gradient(160deg, #0b4040, #061413); }
+.ws-pf { --ws-bg:linear-gradient(160deg, #10306a, #070c19); }
+.ws-cast { --ws-bg:linear-gradient(160deg, #5a3b06, #140e04); }
+.ws-month { --ws-bg:linear-gradient(160deg, #1d1d23, #0a0a0d); }
+.ws-oc { --ws-bg:linear-gradient(160deg, #182030, #0a0b10); }
+.ws-fav { --ws-bg:linear-gradient(160deg, #5a0309, #0b0b0e 75%); }
+.ws-outro { --ws-bg:linear-gradient(160deg, #1d1d23, #0a0a0d); }
+/* ring */
+.ws-ring { position:relative; width:200px; height:200px; margin:10px 0 18px; }
+.ws-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+.ws-ring circle { fill:none; stroke-width:16; }
+.ws-ring .tr { stroke:rgba(255,255,255,.12); }
+.ws-ring .vl { stroke:#ff4d6d; stroke-linecap:round; stroke-dasharray:339.3; stroke-dashoffset:339.3; transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1) .35s; }
+.ws-p.in .ws-ring .vl { stroke-dashoffset:var(--off); }
+.ws-ring b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 3rem 'Inter',sans-serif; }
+.ws-ring b small { font-size:1.4rem; margin-left:2px; }
+/* bars */
+.ws-rows { display:flex; flex-direction:column; gap:12px; margin-top:22px; }
+.ws-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; font:600 .92rem 'Anuphan',sans-serif; }
+.ws-row span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:rgba(255,255,255,.88); }
+.ws-row em { font:800 .92rem 'Inter',sans-serif; font-style:normal; }
+.ws-bar { grid-column:1/-1; height:8px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden; }
+.ws-bar i { display:block; height:100%; width:0; border-radius:4px; background:var(--c, #fff); transition:width 1s cubic-bezier(.2,.8,.2,1) calc(.4s + var(--i,0) * .09s); }
+.ws-p.in .ws-bar i { width:var(--w); }
+.ws-split { display:flex; height:14px; border-radius:7px; overflow:hidden; background:rgba(255,255,255,.16); margin-top:22px; }
+.ws-split i { display:block; height:100%; width:0; background:#5eead4; border-radius:7px; transition:width 1.2s cubic-bezier(.2,.8,.2,1) .4s; }
+.ws-p.in .ws-split i { width:var(--w); }
+.ws-split-leg { display:flex; justify-content:space-between; margin-top:8px; font:600 .82rem 'Anuphan',sans-serif; color:rgba(255,255,255,.75); }
+/* months */
+.ws-months { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; height:170px; margin-top:26px; }
+.ws-mc { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; min-width:0; }
+.ws-mc b { font:800 .7rem 'Inter',sans-serif; color:rgba(255,255,255,.7); opacity:0; transition:opacity .4s ease calc(.9s + var(--i) * .05s); }
+.ws-mc i { width:100%; height:0; border-radius:5px 5px 2px 2px; background:rgba(255,255,255,.22); transition:height .9s cubic-bezier(.2,.8,.2,1) calc(.3s + var(--i) * .05s); }
+.ws-mc.pk i { background:var(--red); } .ws-mc.pk b { color:#fff; }
+.ws-mc span { font:600 .56rem 'Anuphan',sans-serif; color:rgba(255,255,255,.55); white-space:nowrap; }
+.ws-p.in .ws-mc i { height:calc((100% - 40px) * var(--h)); } .ws-p.in .ws-mc b { opacity:1; }
+/* posters */
+.ws-p .wr-poster-img { border:none; border-radius:10px; box-shadow:0 12px 28px rgba(0,0,0,.45); background:linear-gradient(160deg,#2a2a30,#121216); color:rgba(255,255,255,.4); }
+.ws-pop { opacity:0; transform:translateY(34px) scale(.86); transition:opacity .5s ease calc(.35s + var(--i,0) * .09s), transform .7s cubic-bezier(.2,.8,.2,1.15) calc(.35s + var(--i,0) * .09s); }
+.ws-p.in .ws-pop { opacity:1; transform:rotate(var(--r,0deg)) translateY(var(--y,0px)); }
+.ws-fan { display:flex; justify-content:center; margin:24px 0 8px; padding:0 14px; }
+.ws-fan > div { width:88px; flex:0 0 88px; margin:0 -12px; }
+.ws-runners { margin-top:18px; display:flex; flex-direction:column; gap:6px; font:600 .88rem 'Anuphan',sans-serif; color:rgba(255,255,255,.78); }
+.ws-runners b { font-family:'Inter',sans-serif; color:rgba(255,255,255,.5); margin-right:8px; }
+.ws-ocrow { display:flex; align-items:center; gap:16px; margin-top:12px; }
+.ws-ocrow .wr-click { width:96px; flex:0 0 96px; }
+.ws-ocrow p b { display:block; font:800 1.25rem/1.3 'Anuphan','Inter',sans-serif; }
+.ws-ocrow p span { font:600 .82rem 'Anuphan',sans-serif; color:rgba(255,255,255,.65); }
+.ws-gap { display:flex; align-items:center; gap:14px; margin:14px 0 14px 46px; }
+.ws-gap::before { content:''; width:2px; height:56px; background:linear-gradient(var(--red), rgba(255,255,255,.2)); }
+.ws-gap b { font:800 2rem 'Inter',sans-serif; } .ws-gap em { font:600 1rem 'Anuphan',sans-serif; font-style:normal; color:rgba(255,255,255,.85); } .ws-gap small { display:block; font:600 .82rem 'Anuphan',sans-serif; color:rgba(255,255,255,.7); }
+.ws-favs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 12px; margin-top:22px; }
+.ws-favs p { margin-top:6px !important; font:700 .78rem/1.3 'Anuphan','Inter',sans-serif; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ws-favs .wr-click { position:relative; }
+.ws-recap { list-style:none; padding:0; margin:20px 0 0; display:flex; flex-direction:column; gap:12px; }
+.ws-recap li { display:flex; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1); font:600 .95rem 'Anuphan',sans-serif; color:rgba(255,255,255,.7); }
+.ws-recap li b { color:#fff; font-weight:800; text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ws-btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.ws-btn { flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#fff; font:700 .9rem 'Anuphan',sans-serif; cursor:pointer; }
+.ws-btn.pri { background:var(--red); border-color:var(--red); }
+/* เข้าทีละชิ้น */
+.ws-a { opacity:0; transform:translateY(26px); transition:opacity .6s ease calc(var(--i,0) * .12s), transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * .12s); }
+.ws-p.in .ws-a { opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-a, .ws-pop { opacity:1 !important; transform:none !important; transition:none !important; }
+  .ws-bar i, .ws-split i, .ws-mc i, .ws-mc b, .ws-ring .vl { transition:none !important; }
+  .ws-hint i { animation:none; }
+  html:has(#view-wrapped.active.ws-on) { scroll-snap-type:none; }
+}
 </style>
 </head>
 <body>
@@ -3400,6 +3536,7 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
       <section class="view-section" id="view-wrapped">
         <div class="wr-toolbar">
           <div class="wr-years" id="wrYears" role="tablist" aria-label="เลือกปี"></div>
+          <div class="wr-mode" id="wrMode" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" data-wr-mode="story">เล่าเรื่อง</button><button type="button" data-wr-mode="grid">ภาพรวม</button></div>
           <button type="button" class="wr-share-btn" id="wrShareBtn">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
             บันทึกเป็นรูป
@@ -5354,6 +5491,107 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
   const wrClick = (s, title) => `class="wr-click" role="button" tabindex="0" data-wr-show="${escAttr(s.title)}"${title ? ` title="${escAttr(s.title)}"` : ''}`;
   const WR_DONUT = ['#E50914','#F97316','#F5B800','#46D369','#4C8DFF'];
 
+  // ===== Year in Review แบบเล่าเรื่อง (มือถือ) =====
+  const WR_MODE_KEY = 'ktracker_wr_mode';
+  let wrMode = 'story';
+  try { const v = localStorage.getItem(WR_MODE_KEY); if (v === 'story' || v === 'grid') wrMode = v; } catch (e) {}
+  function applyWrMode(m, save) {
+    wrMode = m === 'grid' ? 'grid' : 'story';
+    if (save) { try { localStorage.setItem(WR_MODE_KEY, wrMode); } catch (e) {} }
+    document.getElementById('view-wrapped')?.classList.toggle('ws-on', wrMode === 'story');
+    document.querySelectorAll('#wrMode [data-wr-mode]').forEach(b => { const on = b.dataset.wrMode === wrMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  }
+  function wrStoryHtml(st, mosaic, delta) {
+    const Y = st.year, E = escAttr;
+    const A = (i, cls, html, tag = 'p') => `<${tag} class="ws-a ${cls}" style="--i:${i}">${html}</${tag}>`;
+    const num = (v, dec = 0) => `<span class="ws-num" data-to="${v}" data-dec="${dec}">${dec ? Number(v).toFixed(dec) : Number(v).toLocaleString('en-US')}</span>`;
+    const likePct = Math.round(st.liked / st.total * 100), freshPct = Math.round(st.fresh / st.total * 100), days = st.hours / 24;
+    const P = [];
+    // 1 intro
+    P.push(`<section class="ws-p ws-intro"><div class="wr-mosaic" aria-hidden="true">${mosaic}</div>
+      ${A(0, 'ws-k', `${Y} YEAR IN REVIEW`)}${A(1, 'ws-lead', 'ปีนี้คุณดูจบไปทั้งหมด')}
+      ${A(2, 'ws-big', `${num(st.total)}<small>เรื่อง</small>`)}${A(3, 'ws-sub', `ซีรีส์ ${st.series} · วาไรตี้ ${st.variety}`)}
+      ${delta ? A(4, 'ws-pill', delta, 'span') : ''}<p class="ws-hint" aria-hidden="true">เลื่อนลงเพื่อดูต่อ<i></i></p></section>`);
+    // 2 hours
+    P.push(`<section class="ws-p ws-hours">${A(0, 'ws-k', 'เวลาที่ใช้ไป')}${A(1, 'ws-lead', 'ปีนี้คุณใช้เวลากับซีรีส์และวาไรตี้ไปราว')}
+      ${A(2, 'ws-big', `~${num(st.hours)}<small>ชั่วโมง</small>`)}
+      ${A(3, 'ws-sub', days >= 1 ? `ถ้าดูต่อกันไม่หยุด เท่ากับ <b>${days.toFixed(1)} วันเต็ม</b><br>รวม ${st.eps.toLocaleString()} ตอน` : `รวม ${st.eps.toLocaleString()} ตอน`)}</section>`);
+    // 3 liked
+    P.push(`<section class="ws-p ws-liked">${A(0, 'ws-k', 'เรื่องที่ชอบ')}
+      <div class="ws-a ws-ring" style="--i:1;--off:${(339.3 * (1 - likePct / 100)).toFixed(1)}"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="tr" cx="64" cy="64" r="54"/><circle class="vl" cx="64" cy="64" r="54"/></svg><b>${num(likePct)}<small>%</small></b></div>
+      ${A(2, 'ws-lead', `จาก ${st.total} เรื่อง คุณกดถูกใจ ${st.liked} เรื่อง`)}
+      ${A(3, 'ws-sub', likePct >= 70 ? 'ปีนี้เลือกเรื่องแม่นมาก ถูกใจแทบทุกเรื่อง' : likePct >= 40 ? 'ถูกใจเกือบครึ่ง กำลังดีเลย' : 'ปีนี้ใจแข็ง ถูกใจเฉพาะเรื่องที่ใช่จริง ๆ')}</section>`);
+    // 4 genre
+    const g0 = st.genres[0];
+    if (g0) P.push(`<section class="ws-p ws-genre">${A(0, 'ws-k', 'แนวประจำปี')}${A(1, 'ws-lead', 'แนวที่คุณดูมากที่สุดคือ')}
+      ${A(2, 'ws-word', E(g0[0]))}${A(3, 'ws-sub', E(wrTagline(g0[0])))}
+      <div class="ws-a ws-rows" style="--i:4">${st.genres.map(([g, n], i) => `<div class="ws-row"><span>${E(g)}</span><em>${n}</em><div class="ws-bar"><i style="--w:${(n / g0[1] * 100).toFixed(1)}%;--i:${i};--c:${WR_DONUT[i]}"></i></div></div>`).join('')}</div></section>`);
+    // 5 fresh
+    P.push(`<section class="ws-p ws-fresh">${A(0, 'ws-k', 'ดูของใหม่')}
+      ${A(1, 'ws-big', `${num(freshPct)}<small>%</small>`)}${A(2, 'ws-lead', `ของเรื่องที่ดู ออกอากาศในปี ${Y}`)}
+      <div class="ws-a" style="--i:3"><div class="ws-split"><i style="--w:${freshPct}%"></i></div><div class="ws-split-leg"><span>ออกปี ${Y} · ${st.fresh}</span><span>ย้อนดู · ${st.total - st.fresh}</span></div></div>
+      ${A(4, 'ws-sub', freshPct >= 50 ? 'ทันกระแสสุด ๆ ดูเรื่องใหม่เป็นหลัก' : 'สายตามเก็บ ชอบย้อนดูเรื่องที่พลาดไป')}</section>`);
+    // 6 platform
+    if (st.platform) {
+      const pMax = st.platforms[0][1];
+      P.push(`<section class="ws-p ws-pf">${A(0, 'ws-k', 'แพลตฟอร์มหลัก')}${A(1, 'ws-lead', 'บ้านหลังที่สองของคุณปีนี้คือ')}
+        ${A(2, 'ws-word', E(st.platform[0]))}${A(3, 'ws-sub', `${st.platform[1]} เรื่อง · ${Math.round(st.platform[1] / st.total * 100)}% ของทั้งปี`)}
+        ${st.platforms.length > 1 ? `<div class="ws-a ws-rows" style="--i:4">${st.platforms.map(([p, n], i) => `<div class="ws-row"><span>${E(p)}</span><em>${n}</em><div class="ws-bar"><i style="--w:${(n / pMax * 100).toFixed(1)}%;--i:${i};--c:${platformColor(p)}"></i></div></div>`).join('')}</div>` : ''}</section>`);
+    }
+    // 7 actor
+    if (st.topCast) {
+      const fan = st.topCastShows.slice(0, 5), mid = (fan.length - 1) / 2;
+      P.push(`<section class="ws-p ws-cast">${A(0, 'ws-k', 'นักแสดงแห่งปี')}${A(1, 'ws-lead', 'คนที่คุณเจอบ่อยที่สุดบนจอ')}
+        ${A(2, 'ws-word', E(st.topCast[0]))}${A(3, 'ws-sub', `เจอกัน ${st.topCast[1]} เรื่องในปีนี้`)}
+        <div class="ws-fan">${fan.map((s, i) => `<div class="ws-pop" style="--i:${i};--r:${((i - mid) * 7).toFixed(1)}deg;--y:${(Math.abs(i - mid) * 8).toFixed(0)}px"><div ${wrClick(s, true)}>${wrPoster(s)}</div></div>`).join('')}</div>
+        ${st.castTop.length > 1 ? `<div class="ws-a ws-runners" style="--i:5">${st.castTop.slice(1, 4).map(([c, n], i) => `<div><b>${i + 2}</b>${E(c)} · ${n} เรื่อง</div>`).join('')}</div>` : ''}</section>`);
+    }
+    // 8 months
+    const mMax = Math.max(...st.months, 1);
+    P.push(`<section class="ws-p ws-month">${A(0, 'ws-k', 'ดูกี่เรื่องในแต่ละเดือน')}${A(1, 'ws-lead', 'เดือนที่คุณดูหนักที่สุดคือ')}
+      ${A(2, 'ws-word', WR_MONTHS_FULL[st.peak])}${A(3, 'ws-sub', `${st.months[st.peak]} เรื่อง · เฉลี่ยทั้งปี ${(st.total / 12).toFixed(1)} เรื่อง/เดือน`)}
+      <div class="ws-months">${st.months.map((n, i) => `<div class="ws-mc${i === st.peak ? ' pk' : ''}" style="--i:${i};--h:${n ? Math.max(.05, n / mMax).toFixed(3) : .02}"><b>${n || ''}</b><i></i><span>${WR_MONTHS[i]}</span></div>`).join('')}</div></section>`);
+    // 9 open → close
+    if (st.first !== st.last) {
+      const gapDays = Math.round((st.last.watchedDate - st.first.watchedDate) / 864e5);
+      P.push(`<section class="ws-p ws-oc">${A(0, 'ws-k', 'เปิดปี → ปิดปี')}${A(1, 'ws-lead', 'คุณเริ่มต้นปีด้วย')}
+        <div class="ws-a ws-ocrow" style="--i:2"><div ${wrClick(st.first)}>${wrPoster(st.first)}</div><p><b>${E(st.first.title)}</b><span>${wrDate(st.first.watchedDate)}</span></p></div>
+        <div class="ws-a ws-gap" style="--i:3"><div><b>${num(gapDays)}</b><em> วัน</em><small>ระหว่างทางดูจบอีก ${Math.max(0, st.total - 2)} เรื่อง</small></div></div>
+        ${A(4, 'ws-lead', 'และปิดท้ายด้วย')}
+        <div class="ws-a ws-ocrow" style="--i:5"><div ${wrClick(st.last)}>${wrPoster(st.last)}</div><p><b>${E(st.last.title)}</b><span>${wrDate(st.last.watchedDate)}</span></p></div></section>`);
+    }
+    // 10 favorites
+    if (st.picks.length) P.push(`<section class="ws-p ws-fav">${A(0, 'ws-k', 'เรื่องโปรดของปี')}${A(1, 'ws-lead', 'เรื่องที่อยู่ในใจคุณที่สุดปีนี้')}
+      <div class="ws-favs">${st.picks.map((s, i) => `<div class="ws-pop" style="--i:${i}"><div ${wrClick(s)}>${wrPoster(s, s.rank ? `<span class="wr-rank">#${s.rank}</span>` : '')}</div><p>${E(s.title)}</p></div>`).join('')}</div></section>`);
+    // 11 outro
+    P.push(`<section class="ws-p ws-outro">${A(0, 'ws-k', `ปี ${Y} ของคุณ`)}${A(1, 'ws-word', 'ขอบคุณที่ดูด้วยกันทั้งปี')}
+      <ul class="ws-a ws-recap" style="--i:2"><li>ดูจบ<b>${st.total} เรื่อง</b></li><li>เวลาที่ใช้<b>~${st.hours.toLocaleString()} ชม.</b></li>
+        ${g0 ? `<li>แนวประจำปี<b>${E(g0[0])}</b></li>` : ''}${st.topCast ? `<li>นักแสดงแห่งปี<b>${E(st.topCast[0])}</b></li>` : ''}${st.platform ? `<li>แพลตฟอร์มหลัก<b>${E(st.platform[0])}</b></li>` : ''}</ul>
+      <div class="ws-a ws-btns" style="--i:3"><button type="button" class="ws-btn pri" data-ws-share>บันทึกเป็นรูป</button><button type="button" class="ws-btn" data-ws-mode="grid">ดูแบบภาพรวม</button></div></section>`);
+    return `<div class="ws-story">${P.join('')}</div>`;
+  }
+  let wsIO = null;
+  function wsCount(el) {
+    const to = Number(el.dataset.to), dec = Number(el.dataset.dec || 0);
+    if (!(to > 1) || (!dec && to >= 1900 && to <= 2100 && false)) return;
+    const fmt = v => dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
+    const t0 = performance.now(), dur = Math.min(1500, 700 + to * 4);
+    const step = now => { if (!el.isConnected) return; const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3); el.textContent = fmt(to * e); if (t < 1) requestAnimationFrame(step); };
+    el.textContent = fmt(0); requestAnimationFrame(step);
+  }
+  function wrStoryObserve() {
+    if (wsIO) { wsIO.disconnect(); wsIO = null; }
+    const panels = document.querySelectorAll('#wrBody .ws-p'); if (!panels.length) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { panels.forEach(p => p.classList.add('in')); return; }
+    wsIO = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const p = en.target; wsIO.unobserve(p);
+      if (p.classList.contains('in')) return;
+      p.classList.add('in'); p.querySelectorAll('.ws-num').forEach(wsCount);
+    }), { threshold: .3 });
+    panels.forEach(p => wsIO.observe(p));
+  }
+
   function renderWrapped() {
     const body = document.getElementById('wrBody'), yearsEl = document.getElementById('wrYears');
     const emptyEl = document.getElementById('wrEmpty'), footEl = document.getElementById('wrFoot'), shareBtn = document.getElementById('wrShareBtn');
@@ -5448,14 +5686,24 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
           ${delta ? `<span class="wr-delta">${delta}</span>` : ''}
         </div>
       </div>
-      <div class="wr-bento">${tiles.join('')}</div>`;
+      <div class="wr-bento">${tiles.join('')}</div>
+      ${wrStoryHtml(st, mosaic, delta)}`;
+    applyWrMode(wrMode);
+    wrStoryObserve();
   }
 
   document.getElementById('wrYears')?.addEventListener('click', e => {
     const b = e.target.closest('[data-wr-year]'); if (!b) return;
     wrYear = Number(b.dataset.wrYear); renderWrapped();
   });
+  document.getElementById('wrMode')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-wr-mode]'); if (!b) return;
+    applyWrMode(b.dataset.wrMode, true); wrStoryObserve();
+  });
   document.getElementById('wrBody')?.addEventListener('click', e => {
+    if (e.target.closest('[data-ws-share]')) { document.getElementById('wrShareBtn')?.click(); return; }
+    const m = e.target.closest('[data-ws-mode]');
+    if (m) { applyWrMode(m.dataset.wsMode, true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-wr-show]'); if (!b) return;
     const s = shows.find(x => x.title === b.dataset.wrShow); if (s) openSynopsisModal(s);
   });
@@ -7852,6 +8100,14 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW register failed', err)); });
   }
+  // แถบด้านบนหดตอนเลื่อน
+  (function () {
+    let on = null, raf = 0;
+    const upd = () => { raf = 0; const v = scrollY > 8; if (v !== on) { on = v; document.body.classList.toggle('is-scrolled', v); } };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    upd();
+  })();
+
   // ============================================================
   // Motion: glider แท็บ · ตั๋วขยับตอนกรอง (FLIP) · โผล่ตอนเลื่อนถึง · ตัวเลขวิ่ง
   // ปิดทั้งหมดถ้าเครื่องตั้งค่าลดการเคลื่อนไหว
@@ -7867,9 +8123,10 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
       { c: '.filter-pills', i: ':scope > .pill', k: 'g-pill' },
       { c: '.dashboard-slicer', i: ':scope > .pill', k: 'g-pill' },
       { c: '.wr-years', i: ':scope > .wr-year', k: 'g-round' },
-      { c: '.view-toggle', i: ':scope > button', k: 'g-vt' }
+      { c: '.view-toggle', i: ':scope > button', k: 'g-vt' },
+      { c: '.wr-mode', i: ':scope > button', k: 'g-vt' }
     ];
-    const GL_C = GL.map(g => g.c).join(','), GL_I = '.page-tab[data-nav], .filter-pills > .pill, .dashboard-slicer > .pill, .wr-year, .view-toggle > button';
+    const GL_C = GL.map(g => g.c).join(','), GL_I = '.page-tab[data-nav], .filter-pills > .pill, .dashboard-slicer > .pill, .wr-year, .view-toggle > button, .wr-mode > button';
     const lastPos = new Map();
     const glKey = (c, def) => { const sec = c.closest('.view-section, .sidebar, [id]'); return def.c + '@' + (sec ? sec.id || sec.className : ''); };
     const place = (g, p) => { g.style.width = p.w + 'px'; g.style.height = p.h + 'px'; g.style.transform = `translate(${p.x}px, ${p.y}px)`; g._pos = p; };
@@ -8025,6 +8282,24 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
     document.querySelectorAll(CU).forEach(el => { const p = parseNum(el.textContent); if (p) CU_TXT.set(el, p.v); });
     glideAll();
     addEventListener('resize', glideAll);
+
+    // ---------- 5) เปลี่ยนหน้า: หน้าเก่าจางออก ----------
+    const NAV_SEC = { summary:'view-summary', cast:'view-cast', top:'view-top', wrapped:'view-wrapped', mode:'view-mode', users:'view-users' };
+    document.addEventListener('click', e => {
+      const tab = e.target.closest && e.target.closest('.page-tabs-sub > .page-tab[data-nav]'); if (!tab) return;
+      const cur = document.querySelector('.view-section.active'); if (!cur) return;
+      const nextId = NAV_SEC[tab.dataset.nav] || 'view-detail';
+      if (cur.id === nextId) return;
+      document.querySelectorAll('.view-section.vs-leaving').forEach(x => { x.classList.remove('vs-leaving'); x.style.cssText = x._vsCss || ''; });
+      const par = cur.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+      const pr = par.getBoundingClientRect(), r = cur.getBoundingClientRect(), cs = getComputedStyle(par);
+      cur._vsCss = cur.style.cssText;
+      cur.style.left = (r.left - pr.left) + 'px'; cur.style.width = r.width + 'px';
+      cur.style.top = (r.top - pr.top - scrollY) + 'px';
+      cur.classList.add('vs-leaving');
+      clearTimeout(cur._vsT);
+      cur._vsT = setTimeout(() => { cur.classList.remove('vs-leaving'); cur.style.cssText = cur._vsCss || ''; }, 230);
+    }, true);
     document.fonts && document.fonts.ready.then(glideAll);
   })();
 </script>
