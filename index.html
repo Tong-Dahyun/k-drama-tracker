@@ -3103,6 +3103,39 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
   .synopsis-poster-wrap { flex-basis:auto; width:150px; }
   .synopsis-layout #synopsisBody { width:100%; }
 }
+/* ===== Motion: ไฮไลต์แท็บเลื่อนตาม (glider) ===== */
+.has-glider { position:relative; isolation:isolate; }
+.glider { position:absolute; left:0; top:0; z-index:0; pointer-events:none; opacity:0; will-change:transform;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1), height .4s cubic-bezier(.2,.8,.2,1), opacity .2s ease, background-color .25s ease; }
+.glider.on { opacity:1; }
+.glider.no-anim { transition:none !important; }
+/* sidebar */
+.glider.g-nav { background:var(--surface); border-left:3px solid var(--red); border-radius:0 8px 8px 0; }
+.page-tabs.has-glider .page-tab[data-nav] { position:relative; }
+.page-tabs.has-glider .page-tab.active[data-nav] { background:transparent; border-left-color:transparent; }
+/* pills (ทั้งหมด/ซีรีส์/วาไรตี้) + ปีใน Year in Review */
+.glider.g-pill { background:var(--red); border-radius:8px; }
+.glider.g-round { background:var(--red); border-radius:999px; }
+:is(.filter-pills, .dashboard-slicer, .wr-years).has-glider > :is(.pill, .wr-year) { position:relative; background:transparent !important; border-color:transparent !important; transform:none !important; }
+:is(.filter-pills, .dashboard-slicer, .wr-years).has-glider > :is(.pill, .wr-year)::before { content:''; position:absolute; inset:-1px; z-index:-1; border-radius:inherit;
+  background:var(--pill-bg, var(--surface)); border:1px solid var(--pill-bd, var(--border)); transition:opacity .25s ease; }
+:is(.filter-pills, .dashboard-slicer, .wr-years).has-glider > :is(.pill, .wr-year).active::before { opacity:0; }
+.dashboard-slicer { --pill-bg:var(--surface-soft); --pill-bd:transparent; }
+/* ปุ่มสลับ ตั๋ว/ผนังโปสเตอร์ */
+.glider.g-vt { background:var(--surface-soft); border-radius:7px; }
+.view-toggle.has-glider > button { position:relative; }
+.view-toggle.has-glider > button.active { background:transparent; }
+
+/* ===== Motion: โผล่ขึ้นตอนเลื่อนมาถึง ===== */
+.rv { opacity:0; transform:translateY(22px); }
+.rv.rv-in { opacity:1; transform:none;
+  transition:opacity .6s ease var(--rv-d,0s), transform .7s cubic-bezier(.2,.8,.2,1) var(--rv-d,0s), background-color .25s ease, border-color .25s ease, color .25s ease; }
+
+/* ===== Motion: ตั๋วที่หายไปตอนกรอง ===== */
+.grid { position:relative; }
+.flip-ghost { position:absolute !important; margin:0 !important; pointer-events:none !important; z-index:0; animation:none !important;
+  transition:opacity .22s ease, transform .22s ease !important; }
+.flip-ghost.out { opacity:0 !important; transform:scale(.94) !important; }
 </style>
 </head>
 <body>
@@ -5433,51 +5466,196 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
   });
 
   // บันทึกเป็นรูป 1080×1920 (ขนาด Story) — วาดเองด้วย canvas ไม่ใช้รูปโปสเตอร์ (กันปัญหา CORS)
+  // ===== รูปแชร์ Year in Review — สไตล์ Bento (1080×1920) =====
+  function wrLoadImg(src, ms = 5000) {
+    return new Promise(res => {
+      if (!/^https?:\/\//i.test(src || '')) return res(null);
+      const im = new Image(); let done = false;
+      const fin = v => { if (!done) { done = true; res(v); } };
+      im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
+      im.onload = () => fin(im.naturalWidth ? im : null); im.onerror = () => fin(null);
+      setTimeout(() => fin(null), ms);
+      im.src = src;
+    });
+  }
   async function wrMakeImage() {
     const st = wrStats(wrYear); if (!st) return null;
     try { await document.fonts.ready; } catch (_) {}
-    const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const W = 1080, H = 1920, P = 60, G = 24, IW = W - P * 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
-    const acc = accent();
-    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1b0f1f'); bg.addColorStop(1, '#0b0a0d');
-    x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    const glow = x.createRadialGradient(W, 0, 0, W, 0, 900); glow.addColorStop(0, acc); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    x.globalAlpha = .55; x.fillStyle = glow; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
-    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 70; x.beginPath(); x.arc(W - 40, H - 120, 300, 0, Math.PI * 2); x.stroke();
-    const T = (txt, px, py, font, color, align) => { x.font = font; x.fillStyle = color || '#fff'; x.textAlign = align || 'left'; x.fillText(txt, px, py); };
-    const fit = (txt, font, maxW) => { x.font = font; if (x.measureText(txt).width <= maxW) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > maxW) txt = txt.slice(0, -1); return txt + '…'; };
-    const L = 90;
-    T('TONGHUB', L, 170, '800 46px Inter, sans-serif', acc);
-    T(wrYear + ' YEAR IN REVIEW', L, 225, '700 30px Inter, sans-serif', 'rgba(255,255,255,.7)');
-    T(String(st.total), L, 520, '800 300px Inter, sans-serif', '#fff');
-    T('เรื่องที่ดูจบในปี ' + wrYear, L, 600, '600 48px Anuphan, sans-serif', 'rgba(255,255,255,.9)');
-    T(`ซีรีส์ ${st.series} · วาไรตี้ ${st.variety}`, L, 665, '400 36px Anuphan, sans-serif', 'rgba(255,255,255,.65)');
-    const rows = [
-      ['เวลาที่ใช้ไป', `~${st.hours.toLocaleString()} ชั่วโมง`],
-      ['เรื่องที่ชอบ', `${st.liked} เรื่อง (${Math.round(st.liked / st.total * 100)}%)`],
-      ['แนวประจำปี', st.genres[0] ? st.genres[0][0] : '—'],
-      ['นักแสดงแห่งปี', st.topCast ? `${st.topCast[0]} (${st.topCast[1]})` : '—'],
-      ['เดือนที่ดูหนักสุด', `${WR_MONTHS_FULL[st.peak]} (${st.months[st.peak]})`]
-    ];
-    let y = 770;
-    rows.forEach(([k, v]) => {
-      x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(L, y - 52, W - L * 2, 2);
-      T(k, L, y, '400 34px Anuphan, sans-serif', 'rgba(255,255,255,.6)');
-      T(fit(v, '700 40px Anuphan, sans-serif', W - L * 2 - 330), W - L, y, '700 40px Anuphan, sans-serif', '#fff', 'right');
-      y += 92;
-    });
-    if (st.genres[0]) T('“' + wrTagline(st.genres[0][0]) + '”', W / 2, y + 10, 'italic 600 42px Anuphan, sans-serif', acc, 'center');
-    if (st.picks.length) {
-      y += 120;
-      T('เรื่องโปรดของปี', L, y, '700 30px Inter, Anuphan, sans-serif', 'rgba(255,255,255,.6)');
-      st.picks.slice(0, 5).forEach((s, i) => {
-        y += 66;
-        T(String(i + 1).padStart(2, '0'), L, y, '800 40px Inter, sans-serif', acc);
-        T(fit(s.title, '600 40px Anuphan, sans-serif', W - L * 2 - 90), L + 90, y, '600 40px Anuphan, sans-serif', '#fff');
+    const acc = accent(), Y = wrYear;
+    const C = { bg:'#0b0b0e', tile:'#18181d', line:'rgba(255,255,255,.08)', text:'#fff', soft:'rgba(255,255,255,.75)', dim:'rgba(255,255,255,.5)', track:'rgba(255,255,255,.1)' };
+    const TH = 'Anuphan, sans-serif', EN = 'Inter, Anuphan, sans-serif';
+
+    // ----- โหลดโปสเตอร์ (เฉพาะที่อนุญาต CORS — ที่โหลดไม่ได้จะใช้ตัวอักษรแทน) -----
+    const want = new Map();
+    const add = s => { if (s && /^https?:\/\//i.test(s.poster || '') && !want.has(s.poster)) want.set(s.poster, null); };
+    const mosaicSrc = [...st.list].sort((a,b) => a.watchedDate - b.watchedDate).filter(s => /^https?:\/\//i.test(s.poster || '')).slice(0, 36);
+    mosaicSrc.forEach(add); st.picks.forEach(add); st.topCastShows.slice(0, 4).forEach(add);
+    await Promise.all([...want.keys()].map(async u => want.set(u, await wrLoadImg(u))));
+    const imgOf = s => (s && want.get(s.poster)) || null;
+
+    // ----- helpers -----
+    const rr = (px, py, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else { x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); } };
+    const T = (txt, px, py, font, color, align, base) => { x.font = font; x.fillStyle = color || C.text; x.textAlign = align || 'left'; x.textBaseline = base || 'alphabetic'; x.fillText(txt, px, py); };
+    const fit = (txt, font, maxW) => { txt = String(txt); x.font = font; if (x.measureText(txt).width <= maxW) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > maxW) txt = txt.slice(0, -1); return txt + '…'; };
+    const tile = (px, py, w, h, fill) => { rr(px, py, w, h, 28); x.fillStyle = fill || C.tile; x.fill(); if (!fill) { x.strokeStyle = C.line; x.lineWidth = 2; x.stroke(); } };
+    const label = (txt, px, py, col) => T(txt, px, py, `600 28px ${TH}`, col || C.dim);
+    const poster = (s, px, py, w, h, r, rank) => {
+      x.save(); rr(px, py, w, h, r); x.clip();
+      const im = imgOf(s);
+      if (im) {
+        const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+        x.drawImage(im, px + (w - dw) / 2, py + (h - dh) / 2, dw, dh);
+      } else {
+        const g = x.createLinearGradient(px, py, px + w, py + h); g.addColorStop(0, '#2c2c34'); g.addColorStop(1, '#141418');
+        x.fillStyle = g; x.fillRect(px, py, w, h);
+        T((s?.title || '?').charAt(0).toUpperCase(), px + w / 2, py + h / 2, `800 ${Math.round(w * .38)}px ${EN}`, 'rgba(255,255,255,.35)', 'center', 'middle');
+      }
+      x.restore();
+      if (rank) { rr(px + 8, py + 8, 46, 32, 8); x.fillStyle = acc; x.fill(); T('#' + rank, px + 31, py + 25, `800 20px ${EN}`, '#fff', 'center', 'middle'); }
+    };
+    const bar = (px, py, w, h, ratio, col) => { rr(px, py, w, h, h / 2); x.fillStyle = C.track; x.fill(); if (ratio > 0) { rr(px, py, Math.max(h, w * Math.min(1, ratio)), h, h / 2); x.fillStyle = col; x.fill(); } };
+
+    // ----- พื้นหลัง -----
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+
+    // ----- HERO + ผนังโปสเตอร์ -----
+    const HY = P, HH = 470;
+    x.save(); rr(P, HY, IW, HH, 40); x.clip();
+    const hg = x.createRadialGradient(W / 2, HY, 0, W / 2, HY, 700); hg.addColorStop(0, '#4a0a10'); hg.addColorStop(1, '#0c0c0f');
+    x.fillStyle = hg; x.fillRect(P, HY, IW, HH);
+    x.save(); x.translate(W / 2, HY + HH / 2); x.rotate(-6 * Math.PI / 180); x.globalAlpha = .5;
+    const cw = 104, ch = 156, gp = 8, cols = 11, rows = 5;
+    const src = mosaicSrc.length ? mosaicSrc : st.list;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const s = src[(r * cols + c) % src.length];
+      poster(s, -cols * (cw + gp) / 2 + c * (cw + gp), -rows * (ch + gp) / 2 + r * (ch + gp), cw, ch, 8);
+    }
+    x.restore();
+    const vg = x.createRadialGradient(W / 2, HY + HH / 2, 60, W / 2, HY + HH / 2, 560); vg.addColorStop(0, 'rgba(10,10,12,.93)'); vg.addColorStop(1, 'rgba(10,10,12,.55)');
+    x.fillStyle = vg; x.fillRect(P, HY, IW, HH);
+    x.restore();
+    x.save(); x.font = `800 30px ${EN}`; if ('letterSpacing' in x) x.letterSpacing = '8px';
+    T(`${Y} YEAR IN REVIEW`, W / 2, HY + 92, `800 30px ${EN}`, acc, 'center'); x.restore();
+    T(String(st.total), W / 2, HY + 312, `800 240px ${EN}`, '#fff', 'center');
+    T(`เรื่องที่ดูจบในปี ${Y} · ซีรีส์ ${st.series} · วาไรตี้ ${st.variety}`, W / 2, HY + 370, `600 34px ${TH}`, C.soft, 'center');
+    const d = st.total - st.prev;
+    if (st.prev) {
+      const dt = d === 0 ? `เท่ากับปี ${Y - 1}` : `${d > 0 ? '▲' : '▼'} ${Math.abs(d)} เรื่องจากปี ${Y - 1}`;
+      x.font = `700 26px ${EN}`; const tw = x.measureText(dt).width + 44;
+      rr(W / 2 - tw / 2, HY + 396, tw, 46, 23); x.fillStyle = 'rgba(255,255,255,.12)'; x.fill();
+      T(dt, W / 2, HY + 420, `700 26px ${EN}`, '#fff', 'center', 'middle');
+    }
+
+    // ----- แถว A: ชั่วโมง / ชอบ / ของใหม่ -----
+    let y = HY + HH + G;
+    const w3 = (IW - G * 2) / 3, AH = 190;
+    const likePct = Math.round(st.liked / st.total * 100), freshPct = Math.round(st.fresh / st.total * 100);
+    // ชั่วโมง (แดง)
+    rr(P, y, w3, AH, 28); const ag = x.createLinearGradient(P, y, P + w3, y + AH); ag.addColorStop(0, acc); ag.addColorStop(1, '#8f0710'); x.fillStyle = ag; x.fill();
+    label('เวลาที่ใช้ไป', P + 28, y + 50, 'rgba(255,255,255,.85)');
+    x.font = `800 72px ${EN}`; const hTxt = '~' + st.hours.toLocaleString(); const hw = x.measureText(hTxt).width;
+    T(hTxt, P + 28, y + 128, `800 72px ${EN}`, '#fff'); T('ชม.', P + 36 + hw, y + 128, `600 30px ${TH}`, 'rgba(255,255,255,.85)');
+    T(`${st.eps.toLocaleString()} ตอน`, P + 28, y + 166, `500 26px ${TH}`, 'rgba(255,255,255,.85)');
+    // ชอบ
+    let tx = P + w3 + G; tile(tx, y, w3, AH);
+    label('เรื่องที่ชอบ', tx + 28, y + 50); T(likePct + '%', tx + 28, y + 128, `800 72px ${EN}`);
+    T(`${st.liked} จาก ${st.total} เรื่อง`, tx + 28, y + 166, `500 26px ${TH}`, C.soft);
+    // ของใหม่
+    tx += w3 + G; tile(tx, y, w3, AH);
+    label('ดูของใหม่', tx + 28, y + 50); T(freshPct + '%', tx + 28, y + 128, `800 72px ${EN}`);
+    rr(tx + 28, y + 148, w3 - 56, 14, 7); x.fillStyle = 'rgba(255,255,255,.22)'; x.fill();
+    if (st.fresh) { rr(tx + 28, y + 148, Math.max(14, (w3 - 56) * freshPct / 100), 14, 7); x.fillStyle = acc; x.fill(); }
+
+    // ----- แถว B: แนวประจำปี + โดนัท -----
+    y += AH + G; const BH = 270; tile(P, y, IW, BH);
+    const g0 = st.genres[0];
+    label('แนวประจำปี', P + 32, y + 52);
+    if (g0) {
+      T(fit(g0[0], `700 54px ${TH}`, 380), P + 32, y + 116, `700 54px ${TH}`);
+      T(fit(wrTagline(g0[0]), `500 26px ${TH}`, 380), P + 32, y + 158, `500 26px ${TH}`, C.soft);
+      T(`${Math.round(g0[1] / st.total * 100)}%`, P + 32, y + 232, `800 56px ${EN}`, acc);
+      T('ของเรื่องที่ดู', P + 32 + (x.font = `800 56px ${EN}`, x.measureText(`${Math.round(g0[1] / st.total * 100)}%`).width) + 12, y + 232, `500 24px ${TH}`, C.dim);
+      // donut
+      const cx = P + 520, cy = y + BH / 2, R = 94, gt = st.genres.reduce((t, g) => t + g[1], 0) || 1; let a0 = -Math.PI / 2;
+      st.genres.forEach(([g, n], i) => { const a1 = a0 + n / gt * Math.PI * 2; x.beginPath(); x.arc(cx, cy, R, a0, a1); x.strokeStyle = WR_DONUT[i]; x.lineWidth = 40; x.stroke(); a0 = a1; });
+      // legend
+      const lx = P + 664, lw = IW - 664 - 32; let ly = y + 50;
+      st.genres.forEach(([g, n], i) => {
+        rr(lx, ly - 15, 14, 14, 3); x.fillStyle = WR_DONUT[i]; x.fill();
+        T(fit(g, `500 24px ${TH}`, lw - 80), lx + 24, ly, `500 24px ${TH}`, C.soft);
+        T(String(n), lx + lw, ly, `700 24px ${EN}`, '#fff', 'right');
+        bar(lx, ly + 12, lw, 6, n / g0[1], WR_DONUT[i]);
+        ly += 45;
       });
     }
-    T('tong-dahyun.github.io/k-drama-tracker', W / 2, H - 80, '400 28px Inter, sans-serif', 'rgba(255,255,255,.4)', 'center');
-    return new Promise(res => cv.toBlob(res, 'image/png'));
+
+    // ----- แถว C: แพลตฟอร์ม / นักแสดง -----
+    y += BH + G; const CH = 226, w2 = (IW - G) / 2;
+    tile(P, y, w2, CH);
+    label('แพลตฟอร์มหลัก', P + 28, y + 50);
+    if (st.platform) {
+      T(fit(st.platform[0], `700 46px ${TH}`, w2 - 56), P + 28, y + 106, `700 46px ${TH}`);
+      T(`${st.platform[1]} เรื่อง · ${Math.round(st.platform[1] / st.total * 100)}%`, P + 28, y + 142, `500 24px ${TH}`, C.soft);
+      const pMax = st.platforms[0][1]; let py2 = y + 180;
+      st.platforms.slice(1, 3).forEach(([p, n]) => {
+        T(fit(p, `500 20px ${TH}`, 160), P + 28, py2, `500 20px ${TH}`, C.dim);
+        bar(P + 200, py2 - 10, w2 - 200 - 74, 8, n / pMax, '#4C8DFF');
+        T(String(n), P + w2 - 28, py2, `700 20px ${EN}`, C.soft, 'right');
+        py2 += 28;
+      });
+    } else {
+      T(fit(st.longest.title, `700 40px ${TH}`, w2 - 56), P + 28, y + 112, `700 40px ${TH}`);
+      T(`เรื่องที่ยาวที่สุด · ${st.longest.episodes} ตอน`, P + 28, y + 150, `500 24px ${TH}`, C.soft);
+    }
+    tx = P + w2 + G; tile(tx, y, w2, CH);
+    label('นักแสดงแห่งปี', tx + 28, y + 50);
+    if (st.topCast) {
+      T(fit(st.topCast[0], `700 42px ${TH}`, w2 - 56), tx + 28, y + 104, `700 42px ${TH}`);
+      T(`${st.topCast[1]} เรื่อง`, tx + w2 - 28, y + 50, `700 26px ${EN}`, acc, 'right');
+      const stk = st.topCastShows.slice(0, 5), sy = y + CH - 22 - 80;
+      stk.forEach((s, i) => {
+        const px = tx + 28 + i * 42;
+        rr(px - 3, sy - 3, 60, 86, 10); x.fillStyle = C.tile; x.fill();
+        poster(s, px, sy, 54, 80, 8);
+      });
+      const rx = tx + 28 + Math.max(stk.length, 1) * 42 + 30, rw = tx + w2 - 28 - rx;
+      if (rw > 120) st.castTop.slice(1, 3).forEach(([c, n], i) => {
+        const ry = sy + 26 + i * 40;
+        T(String(i + 2), rx, ry, `800 20px ${EN}`, C.dim);
+        T(fit(c, `500 22px ${TH}`, rw - 70), rx + 24, ry, `500 22px ${TH}`, C.soft);
+        T(String(n), rx + rw, ry, `700 22px ${EN}`, C.soft, 'right');
+      });
+    } else T('—', tx + 28, y + 108, `700 44px ${TH}`);
+
+    // ----- แถว D: กราฟแท่งรายเดือน -----
+    y += CH + G; const DH = 214; tile(P, y, IW, DH);
+    label('ดูกี่เรื่องในแต่ละเดือน', P + 32, y + 50);
+    T(`หนักสุด ${WR_MONTHS_FULL[st.peak]} · ${st.months[st.peak]} เรื่อง`, P + IW - 32, y + 50, `600 26px ${TH}`, C.soft, 'right');
+    const mMax = Math.max(...st.months, 1), bw = (IW - 64 - 11 * 14) / 12, baseY = y + DH - 44, maxH = DH - 44 - 110;
+    st.months.forEach((n, i) => {
+      const bx = P + 32 + i * (bw + 14), h = n ? Math.max(8, n / mMax * maxH) : 4;
+      rr(bx, baseY - h, bw, h, 6); x.fillStyle = i === st.peak ? acc : n ? accentA(.45) : C.track; x.fill();
+      if (n) T(String(n), bx + bw / 2, baseY - h - 10, `800 20px ${EN}`, i === st.peak ? acc : C.soft, 'center');
+      T(WR_MONTHS[i], bx + bw / 2, baseY + 30, `${i === st.peak ? 700 : 500} 18px ${TH}`, i === st.peak ? '#fff' : C.dim, 'center');
+    });
+
+    // ----- แถว E: เรื่องโปรด -----
+    y += DH + G;
+    if (st.picks.length) {
+      const EH = H - 86 - y; tile(P, y, IW, EH);
+      label('เรื่องโปรดของปี', P + 32, y + 50);
+      const n = 6, ph = Math.min((IW - 64 - (n - 1) * 16) / n * 1.5, EH - 92);
+      const pw2 = ph / 1.5, gap = (IW - 64 - n * pw2) / (n - 1);
+      st.picks.slice(0, n).forEach((s, i) => poster(s, P + 32 + i * (pw2 + gap), y + 72, pw2, ph, 12, s.rank || null));
+    }
+
+    // ----- ท้ายภาพ -----
+    T('TONGHUB', P, H - 40, `800 28px ${EN}`, acc);
+    T('tong-dahyun.github.io/k-drama-tracker', W - P, H - 40, `400 24px ${EN}`, 'rgba(255,255,255,.4)', 'right');
+    return new Promise((res, rej) => { try { cv.toBlob(res, 'image/png'); } catch (e) { rej(e); } });
   }
   document.getElementById('wrShareBtn')?.addEventListener('click', async e => {
     const btn = e.currentTarget; btn.disabled = true;
@@ -7674,6 +7852,181 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW register failed', err)); });
   }
+  // ============================================================
+  // Motion: glider แท็บ · ตั๋วขยับตอนกรอง (FLIP) · โผล่ตอนเลื่อนถึง · ตัวเลขวิ่ง
+  // ปิดทั้งหมดถ้าเครื่องตั้งค่าลดการเคลื่อนไหว
+  // ============================================================
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const EASE = 'cubic-bezier(.2,.8,.2,1)';
+    const onScreen = el => el.getClientRects().length > 0;
+
+    // ---------- 1) Glider ----------
+    const GL = [
+      { c: '.page-tabs', i: '.page-tab[data-nav]', k: 'g-nav' },
+      { c: '.filter-pills', i: ':scope > .pill', k: 'g-pill' },
+      { c: '.dashboard-slicer', i: ':scope > .pill', k: 'g-pill' },
+      { c: '.wr-years', i: ':scope > .wr-year', k: 'g-round' },
+      { c: '.view-toggle', i: ':scope > button', k: 'g-vt' }
+    ];
+    const GL_C = GL.map(g => g.c).join(','), GL_I = '.page-tab[data-nav], .filter-pills > .pill, .dashboard-slicer > .pill, .wr-year, .view-toggle > button';
+    const lastPos = new Map();
+    const glKey = (c, def) => { const sec = c.closest('.view-section, .sidebar, [id]'); return def.c + '@' + (sec ? sec.id || sec.className : ''); };
+    const place = (g, p) => { g.style.width = p.w + 'px'; g.style.height = p.h + 'px'; g.style.transform = `translate(${p.x}px, ${p.y}px)`; g._pos = p; };
+    function glideOne(c, def) {
+      let g = c.querySelector(':scope > .glider'); const fresh = !g;
+      if (fresh) { g = document.createElement('span'); g.className = 'glider ' + def.k; g.setAttribute('aria-hidden', 'true'); c.prepend(g); c.classList.add('has-glider'); }
+      if (!onScreen(c)) return;
+      const act = [...c.querySelectorAll(def.i)].find(b => b.classList.contains('active') && onScreen(b));
+      if (!act) { g.classList.remove('on'); return; }
+      const cr = c.getBoundingClientRect(), r = act.getBoundingClientRect();
+      if (!cr.width || !r.width) return;
+      const p = { x: r.left - cr.left - c.clientLeft + c.scrollLeft, y: r.top - cr.top - c.clientTop + c.scrollTop, w: r.width, h: r.height };
+      const cur = g._pos, key = glKey(c, def), prev = lastPos.get(key);
+      lastPos.set(key, p);
+      if (cur && g.classList.contains('on') && Math.abs(cur.x - p.x) < .5 && Math.abs(cur.y - p.y) < .5 && Math.abs(cur.w - p.w) < .5 && Math.abs(cur.h - p.h) < .5) return;
+      const startFrom = fresh && prev ? prev : (g.classList.contains('on') ? null : p);
+      if (startFrom) { g.classList.add('no-anim'); place(g, startFrom); g.classList.add('on'); void g.offsetWidth; g.classList.remove('no-anim'); }
+      place(g, p); g.classList.add('on');
+    }
+    let glRaf = 0;
+    const glideAll = () => { if (glRaf) return; glRaf = requestAnimationFrame(() => { glRaf = 0; GL.forEach(def => document.querySelectorAll(def.c).forEach(c => glideOne(c, def))); }); };
+
+    // ---------- 2) FLIP ตอนกรอง/เรียง/ค้นหา ----------
+    const keyOf = el => el.classList && !el.classList.contains('flip-ghost') && (el.dataset.title || el.querySelector('[data-title]')?.dataset.title || el.getAttribute('aria-label'));
+    const kindOf = el => el.classList.contains('wall-tile') ? 'w' : el.classList.contains('ticket') ? 't' : '';
+    function flipped(fn, gridEl) {
+      return function (...args) {
+        if (!gridEl || !onScreen(gridEl)) return fn.apply(this, args);
+        const vh = innerHeight, gr0 = gridEl.getBoundingClientRect(), before = new Map();
+        for (const el of gridEl.children) {
+          const k = keyOf(el), kd = kindOf(el); if (!k || !kd) continue;
+          const r = el.getBoundingClientRect();
+          if (r.bottom < -80 || r.top > vh + 80) { before.set(k, { off: true, kd }); continue; }
+          before.set(k, { r, kd, el });
+        }
+        const res = fn.apply(this, args);
+        if (!before.size) return res;
+        const kids = [...gridEl.children].filter(el => kindOf(el));
+        if (kids.length && before.values().next().value.kd !== kindOf(kids[0])) return res; // สลับมุมมอง → ไม่ทำ FLIP
+        const seen = new Set(), moves = [];
+        kids.forEach(el => {
+          const k = keyOf(el), b = k && before.get(k); if (!b) { el.style.animationDelay = '.12s'; return; }
+          seen.add(k); el.style.animation = 'none';
+          if (b.off) return;
+          const r = el.getBoundingClientRect(), dx = b.r.left - r.left, dy = b.r.top - r.top;
+          if ((Math.abs(dx) >= 1 || Math.abs(dy) >= 1) && Math.abs(dy) < vh * 1.5) moves.push([el, dx, dy]);
+        });
+        if (!seen.size) return res; // เปลี่ยนหน้า/ชุดใหม่ทั้งหมด → ใช้อนิเมชั่นเดิม
+        const gr = gridEl.getBoundingClientRect();
+        before.forEach((b, k) => {
+          if (seen.has(k) || b.off) return;
+          const gh = b.el; gh.classList.add('flip-ghost'); gh.classList.remove('is-hovered');
+          gh.style.left = (b.r.left - gr.left) + 'px'; gh.style.top = (b.r.top - gr.top) + 'px';
+          gh.style.width = b.r.width + 'px'; gh.style.height = b.r.height + 'px';
+          gridEl.appendChild(gh);
+          requestAnimationFrame(() => { gh.classList.add('out'); setTimeout(() => gh.remove(), 260); });
+        });
+        moves.forEach(([el, dx, dy]) => { el.style.transition = 'none'; el.style.transform = `translate(${dx}px, ${dy}px)`; });
+        if (moves.length) {
+          void gridEl.offsetWidth;
+          moves.forEach(([el]) => {
+            el.style.transition = `transform .5s ${EASE}`; el.style.transform = '';
+            const done = () => { el.style.transition = ''; el.removeEventListener('transitionend', done); };
+            el.addEventListener('transitionend', done); setTimeout(done, 600);
+          });
+        }
+        return res;
+      };
+    }
+    render = flipped(render, grid);
+    renderPending = flipped(renderPending, gridPending);
+    renderDropped = flipped(renderDropped, gridDropped);
+
+    // ---------- 3) โผล่ตอนเลื่อนถึง + 4) ตัวเลขวิ่ง ----------
+    const RV = '#view-summary :is(.summary-card, .chart-card), #view-cast :is(.summary-card, .chart-card), #view-wrapped :is(.wr-hero, .wr-t), #view-top :is(.tp-head, .v1-hero, .v1-mid, .v1-grid > *)';
+    const CU = '.summary-value, .donut-center-value, .wr-total, .wr-value, .wr-mid .n';
+    const CU_TXT = new WeakMap();
+    const numNode = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) return n; return null; };
+    const parseNum = s => { const m = String(s).match(/[\d,]+(?:\.\d+)?/); if (!m) return null; const raw = m[0]; return { raw, idx: m.index, v: parseFloat(raw.replace(/,/g, '')), dec: (raw.split('.')[1] || '').length, comma: raw.includes(',') }; };
+    function countUp(el, fromV) {
+      const node = numNode(el); if (!node) return;
+      const text = node.nodeValue, p = parseNum(text); if (!p || p.v < 2) return;
+      if (!p.comma && !p.dec && p.v >= 1900 && p.v <= 2100) return; // น่าจะเป็นปี ไม่ต้องวิ่ง
+      const from = Math.max(0, fromV || 0); if (from === p.v) return;
+      const pre = text.slice(0, p.idx), post = text.slice(p.idx + p.raw.length);
+      const fmt = v => p.comma ? v.toLocaleString('en-US', { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }) : v.toFixed(p.dec);
+      const t0 = performance.now(), dur = Math.min(1100, 500 + Math.abs(p.v - from) * 6);
+      CU_TXT.set(el, p.v);
+      const step = now => {
+        if (!node.isConnected || (node.nodeValue !== el._cuLast && el._cuLast !== undefined)) { el._cuLast = undefined; return; } // แอปเปลี่ยนค่าระหว่างวิ่ง → หยุด
+        const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+        const v = from + (p.v - from) * e;
+        el._cuLast = node.nodeValue = t < 1 ? pre + fmt(p.dec ? v : Math.round(v)) + post : text;
+        if (t < 1) requestAnimationFrame(step); else el._cuLast = undefined;
+      };
+      el._cuLast = node.nodeValue = pre + fmt(from) + post;
+      requestAnimationFrame(step);
+    }
+    const replayCharts = card => card.querySelectorAll('canvas').forEach(cv => { const ch = window.Chart && Chart.getChart && Chart.getChart(cv); if (ch) { ch.reset(); ch.update(); } });
+    const io = new IntersectionObserver(entries => {
+      let n = 0;
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const el = en.target;
+        if (el.classList.contains('rv') && !el.classList.contains('rv-in')) {
+          el.style.setProperty('--rv-d', (Math.min(n++, 6) * 0.07) + 's');
+          el.classList.add('rv-in');
+          setTimeout(() => { el.classList.remove('rv', 'rv-in'); el.style.removeProperty('--rv-d'); }, 1300);
+          replayCharts(el);
+          el.querySelectorAll(CU).forEach(c => { if (!c._cuSeen) { c._cuSeen = true; countUp(c, 0); } });
+          io.unobserve(el);
+        }
+        if (el.matches(CU) && !el._cuSeen) { el._cuSeen = true; countUp(el, 0); io.unobserve(el); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    function prep(root) {
+      const scope = root.querySelectorAll ? root : document;
+      const list = [...(root.matches && root.matches(RV) ? [root] : []), ...scope.querySelectorAll(RV)];
+      list.forEach(el => { if (el._rvDone) return; el._rvDone = true; el.classList.add('rv'); io.observe(el); });
+      const cl = [...(root.matches && root.matches(CU) ? [root] : []), ...scope.querySelectorAll(CU)];
+      cl.forEach(el => { if (!el.closest('.rv')) io.observe(el); });
+    }
+
+    // ---------- ตัวเฝ้าการเปลี่ยนแปลง ----------
+    const mo = new MutationObserver(recs => {
+      let gl = false;
+      for (const m of recs) {
+        const t = m.target;
+        if (m.type === 'attributes') {
+          if (t.matches && (t.matches(GL_I) || t.matches('.view-section, .sidebar'))) gl = true;
+          continue;
+        }
+        if (t.nodeType === 1) {
+          if (t.matches(GL_C) || t.closest('.sidebar')) gl = true;
+          m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.classList.contains('glider')) { if (n.matches(GL_C) || n.querySelector(GL_C)) gl = true; prep(n); } });
+        }
+        // ค่าตัวเลขเปลี่ยนโดยแอป → วิ่งจากค่าเดิมไปค่าใหม่ (ถ้าเห็นอยู่)
+        const host = (t.nodeType === 3 ? t.parentElement : t)?.closest?.(CU);
+        if (host && host._cuLast === undefined) {
+          const node = numNode(host), now = node && parseNum(node.nodeValue);
+          const prevV = CU_TXT.get(host);
+          if (now) {
+            const r = host.getBoundingClientRect();
+            if (host._cuSeen && prevV !== now.v && onScreen(host) && r.top < innerHeight && r.bottom > 0) countUp(host, prevV == null ? 0 : prevV);
+            CU_TXT.set(host, now.v);
+          }
+        }
+      }
+      if (gl) glideAll();
+    });
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    prep(document);
+    document.querySelectorAll(CU).forEach(el => { const p = parseNum(el.textContent); if (p) CU_TXT.set(el, p.v); });
+    glideAll();
+    addEventListener('resize', glideAll);
+    document.fonts && document.fonts.ready.then(glideAll);
+  })();
 </script>
 </body>
 </html>
