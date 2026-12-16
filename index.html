@@ -3282,12 +3282,6 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
 @media (hover:none) and (pointer:coarse) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea { font-size:16px !important; }
 }
-
-/* ===== เปลี่ยนธีมแบบวงกลม ===== */
-html.vt-theme *, html.vt-theme *::before, html.vt-theme *::after { transition:none !important; }
-html.vt-theme::view-transition-old(root), html.vt-theme::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
-html.vt-theme.vt-shrink::view-transition-old(root) { z-index:2; }
-html.vt-theme.vt-shrink::view-transition-new(root) { z-index:1; }
 </style>
 </head>
 <body>
@@ -7799,30 +7793,9 @@ html.vt-theme.vt-shrink::view-transition-new(root) { z-index:1; }
     if (savedMode) applyMode(savedMode);
   } catch(e) {}
 
-  // เปลี่ยนธีมแบบวงกลมขยายจากจุดที่กด (View Transitions) — เบราว์เซอร์ที่ไม่รองรับจะเปลี่ยนทันทีเหมือนเดิม
-  function applyModeAnimated(mode, ev) {
-    const from = currentMode();
-    if (mode === from) return;
-    const de = document.documentElement;
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyMode(mode); return; }
-    let x = innerWidth / 2, y = innerHeight / 2;
-    if (ev && (ev.clientX || ev.clientY)) { x = ev.clientX; y = ev.clientY; }
-    else if (ev && ev.currentTarget) { const r = ev.currentTarget.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
-    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const shrink = from === 'light';   // จากสว่างไปมืด = วงกลมหดเข้า เหมือนปิดไฟ
-    de.classList.add('vt-theme'); de.classList.toggle('vt-shrink', shrink);
-    let t;
-    try { t = document.startViewTransition(() => applyMode(mode)); } catch (e) { de.classList.remove('vt-theme', 'vt-shrink'); applyMode(mode); return; }
-    t.ready.then(() => {
-      const full = `circle(${R}px at ${x}px ${y}px)`, zero = `circle(0px at ${x}px ${y}px)`;
-      de.animate({ clipPath: shrink ? [full, zero] : [zero, full] },
-        { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards', pseudoElement: shrink ? '::view-transition-old(root)' : '::view-transition-new(root)' });
-    }).catch(() => {});
-    t.finished.finally(() => de.classList.remove('vt-theme', 'vt-shrink'));
-  }
-  document.getElementById('modeDarkBtn')?.addEventListener('click',  e => applyModeAnimated('dark', e));
-  document.getElementById('modeLightBtn')?.addEventListener('click', e => applyModeAnimated('light', e));
-  document.getElementById('modeViuBtn')?.addEventListener('click',   e => applyModeAnimated('viu', e));
+  document.getElementById('modeDarkBtn')?.addEventListener('click',  () => applyMode('dark'));
+  document.getElementById('modeLightBtn')?.addEventListener('click', () => applyMode('light'));
+  document.getElementById('modeViuBtn')?.addEventListener('click',   () => applyMode('viu'));
 
   // ============================================================
   // Synopsis Modal — อ่านจากคอลัมน์ "เรื่องย่อ" ใน Google Sheet
