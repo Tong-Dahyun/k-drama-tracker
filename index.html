@@ -3142,7 +3142,12 @@ body.poster-stub .ticket-stub:has(.tp-stub) > :last-child { margin-left:auto; }
 /* ===== แถบด้านบน: กระจกฝ้า + หดตอนเลื่อน ===== */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mobile-topbar { background:color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); }
-  .detail-topbar { background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); }
+}
+/* เฉพาะคอม: บนมือถือห้ามใส่ backdrop-filter ที่ .detail-topbar เพราะจะทำให้ช่องค้นหา (position:fixed ด้านใน) ถูกยึดกับแถบนี้แทนหน้าจอ */
+@media (min-width:861px) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .detail-topbar { background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); }
+  }
 }
 .mobile-topbar { transition:height .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, background-color .25s ease; }
 body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,.22); }
