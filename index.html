@@ -3277,6 +3277,11 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
   .ws-hint i { animation:none; }
   html:has(#view-wrapped.active.ws-on) { scroll-snap-type:none; }
 }
+
+/* ===== กัน iPhone ซูมเข้าเองตอนแตะช่องพิมพ์ — Safari จะซูมถ้าตัวอักษรเล็กกว่า 16px ===== */
+@media (hover:none) and (pointer:coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea { font-size:16px !important; }
+}
 </style>
 </head>
 <body>
