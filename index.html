@@ -3286,6 +3286,44 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
 @media (hover:none) and (pointer:coarse) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea { font-size:16px !important; }
 }
+
+/* ===== ตั๋ว → หน้าต่างเรื่องย่อ ===== */
+.modal-overlay.is-zoom-closing { animation:overlayOut .3s ease forwards !important; }
+.modal-overlay.is-zoom-closing .modal-box { animation:none !important; }
+
+/* ===== แจ้งเตือนแบบ Dynamic Island: แคปซูลดำกลางขอบบน ยืดออก-หดเข้า ===== */
+#toastContainer { top:calc(10px + env(safe-area-inset-top)); bottom:auto; left:50%; right:auto; transform:translateX(-50%); align-items:center; gap:8px; }
+.toast { background:#0b0b0d; color:#fff; border:none !important; border-radius:999px; padding:7px 18px 7px 7px; gap:10px; min-width:0; max-width:min(92vw, 440px);
+  box-shadow:0 14px 34px rgba(0,0,0,.38), 0 0 0 1px rgba(255,255,255,.07); font-weight:600; font-size:.88rem;
+  animation:islandIn .62s cubic-bezier(.2,.9,.25,1.12) both; will-change:clip-path, transform; }
+.toast > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation:islandText .62s ease both; }
+.toast-icon { width:26px; height:26px; font-weight:800; animation:islandIcon .5s cubic-bezier(.3,1.6,.5,1) .1s both; }
+.toast.success .toast-icon { background:var(--mint); color:#062014; }
+.toast.error .toast-icon { background:var(--red); color:#fff; }
+.toast.info .toast-icon { background:var(--gold); color:#1d1500; }
+.toast.hiding { animation:islandOut .46s cubic-bezier(.5,0,.3,1) forwards; }
+.toast.hiding > span:last-child { animation:islandTextOut .18s ease forwards; }
+.toast.hiding .toast-icon { animation:none; }
+@keyframes islandIn {
+  0%   { clip-path:inset(0 calc(50% - 20px) round 999px); transform:translateY(-10px) scale(.86); opacity:0; }
+  22%  { clip-path:inset(0 calc(50% - 20px) round 999px); transform:none; opacity:1; }
+  100% { clip-path:inset(0 0 round 999px); transform:none; opacity:1; }
+}
+@keyframes islandOut {
+  0%   { clip-path:inset(0 0 round 999px); transform:none; opacity:1; }
+  60%  { clip-path:inset(0 calc(50% - 20px) round 999px); transform:none; opacity:1; }
+  100% { clip-path:inset(0 calc(50% - 20px) round 999px); transform:translateY(-12px) scale(.8); opacity:0; }
+}
+@keyframes islandText { 0%, 35% { opacity:0; filter:blur(4px); } 100% { opacity:1; filter:none; } }
+@keyframes islandTextOut { to { opacity:0; filter:blur(3px); } }
+@keyframes islandIcon { from { transform:scale(.3); opacity:0; } to { transform:none; opacity:1; } }
+@media (max-width:860px) {
+  #toastContainer { top:calc(8px + env(safe-area-inset-top)); bottom:auto; left:50%; right:auto; width:max-content; max-width:calc(100vw - 24px); }
+  .toast { max-width:calc(100vw - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast.hiding, .toast > span:last-child, .toast-icon { animation-duration:.01s !important; }
+}
 </style>
 </head>
 <body>
@@ -7747,18 +7785,17 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
       <span>${escAttr(message)}</span>`;
     container.appendChild(toast);
 
-    // auto hide
-    const timer = setTimeout(() => {
+    // ซ่อน: รอให้อนิเมชั่นของตัวแคปซูลเองจบ (ไม่ใช่ของไอคอน/ข้อความด้านใน)
+    const hide = () => {
+      if (toast.classList.contains('hiding')) return;
       toast.classList.add('hiding');
-      toast.addEventListener('animationend', () => toast.remove(), { once: true });
-    }, duration);
-
+      const done = e => { if (e && e.target !== toast) return; toast.removeEventListener('animationend', done); toast.remove(); };
+      toast.addEventListener('animationend', done);
+      setTimeout(() => toast.isConnected && toast.remove(), 900);
+    };
+    const timer = setTimeout(hide, duration);
     // กดปิดเองได้
-    toast.addEventListener('click', () => {
-      clearTimeout(timer);
-      toast.classList.add('hiding');
-      toast.addEventListener('animationend', () => toast.remove(), { once: true });
-    });
+    toast.addEventListener('click', () => { clearTimeout(timer); hide(); });
   }
 
   // ============================================================
@@ -7888,6 +7925,82 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
   });
 
 
+
+  // ============================================================
+  // ตั๋ว → หน้าต่างเรื่องย่อ: ขยายออกจากตั๋วที่กด และหดกลับตอนปิด (แบบการ์ด App Store)
+  // ============================================================
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+    const SRC = '.ticket, .wall-tile, .wr-click, .tp-click';
+    const EASE = 'cubic-bezier(.2,.8,.2,1)';
+    let lastPick = null, src = null;
+    document.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest(SRC);
+      lastPick = el ? { el, t: performance.now() } : null;
+    }, true);
+    const visible = el => { if (!el || !el.isConnected || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return (r.width > 4 && r.bottom > 0 && r.top < innerHeight) ? r : null; };
+    // โปสเตอร์ที่ "บิน" ได้ต้องเป็นรูปปกติ (ไม่ใช่รูปพื้นหลังจาง/เบลอในตั๋ว)
+    function flyImg(el) {
+      const imgs = [...el.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth && visible(i));
+      const ok = imgs.filter(i => { const cs = getComputedStyle(i); return (cs.maskImage || cs.webkitMaskImage || 'none') === 'none' && parseFloat(cs.opacity) > .9 && !/blur/.test(cs.filter); });
+      ok.sort((a, b) => b.width * b.height - a.width * a.height);
+      return ok[0] || null;
+    }
+    function fly(fromRect, toRect, srcUrl, radiusTo, reverse, dur) {
+      const g = document.createElement('img');
+      g.src = srcUrl; g.alt = ''; g.referrerPolicy = 'no-referrer';
+      Object.assign(g.style, { position: 'fixed', left: '0', top: '0', width: toRect.width + 'px', height: toRect.height + 'px', objectFit: 'cover', zIndex: 470, pointerEvents: 'none', borderRadius: radiusTo, transformOrigin: '0 0', boxShadow: '0 18px 40px rgba(0,0,0,.45)' });
+      document.body.appendChild(g);
+      const at = r => `translate(${r.left}px, ${r.top}px) scale(${r.width / toRect.width}, ${r.height / toRect.height})`;
+      const kf = [{ transform: at(fromRect), borderRadius: '8px' }, { transform: at(toRect), borderRadius: radiusTo }];
+      const a = g.animate(reverse ? kf.reverse() : kf, { duration: dur, easing: EASE, fill: 'forwards' });
+      a.onfinish = a.oncancel = () => g.remove();
+      return a;
+    }
+    function run(open) {
+      const box = synopsisModalBox, ov = synopsisModalOverlay;
+      const from = src && visible(src.el);
+      const to = box.getBoundingClientRect();
+      if (!from || !to.width) return 0;
+      const pw = document.getElementById('synopsisPosterWrap');
+      const pr = !pw.hidden && visible(pw), si = src.img && visible(src.img);   // วัดก่อนเริ่มอนิเมชั่น
+      const dur = open ? 460 : 340;
+      const k = [{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: .5 },
+                 { transformOrigin: '0 0', transform: 'none', opacity: 1 }];
+      box.animate(open ? k : k.slice().reverse(), { duration: dur, easing: EASE, fill: open ? 'none' : 'forwards' });
+      const fade = open ? [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0 }];
+      [...box.children].forEach(c => c.animate(fade, { duration: dur, fill: open ? 'none' : 'forwards' }));
+      // โปสเตอร์บินจากตั๋ว → หน้าต่าง (หรือกลับ)
+      if (pr && si) {
+        const a = fly(si, pr, src.img.currentSrc || src.img.src, getComputedStyle(pw).borderRadius, !open, dur);
+        pw.animate([{ opacity: 0 }, { opacity: 0 }], { duration: dur, fill: open ? 'none' : 'forwards' });
+        if (!open) a.onfinish = () => a.effect.target.remove();
+      }
+      if (!open) {
+        // หลังปิด: ล้าง fill ที่ค้างไว้
+        setTimeout(() => box.getAnimations({ subtree: true }).forEach(a => a.cancel()), dur + 60);
+      }
+      return dur;
+    }
+    const _open = openSynopsisModal;
+    openSynopsisModal = function (show) {
+      const pick = lastPick && performance.now() - lastPick.t < 600 ? lastPick.el : null;
+      lastPick = null;
+      src = pick ? { el: pick, img: flyImg(pick) } : null;
+      _open.apply(this, arguments);
+      if (!src) return;
+      const box = synopsisModalBox;
+      box.style.visibility = 'hidden';
+      const go = () => { box.style.visibility = ''; box.getAnimations().forEach(a => { if (a.animationName) a.finish(); }); run(true); };
+      const img = document.getElementById('synopsisPoster');
+      const hasUrl = img.getAttribute('src');
+      if (hasUrl && img.complete && img.naturalWidth) { document.getElementById('synopsisPosterWrap').hidden = false; requestAnimationFrame(go); }
+      else if (hasUrl) { let done = false; const fin = () => { if (!done) { done = true; requestAnimationFrame(go); } }; img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true }); setTimeout(fin, 160); }
+      else requestAnimationFrame(go);
+    };
+    synopsisModalOverlay._onClose = () => { const ms = run(false); src = null; return ms; };
+  })();
+
   // ============================================================
   // ความลื่นไหล: ปุ่มย้อนกลับ / ล็อกพื้นหลัง / ปิดป๊อปอัปแบบนุ่ม / รูปค่อยๆ ชัด
   // ============================================================
@@ -7915,12 +8028,14 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
         set(v) {
           if (v) {
             if (this.hasAttribute('hidden') || this.classList.contains('is-closing')) return;
+            const custom = typeof this._onClose === 'function' ? this._onClose() : 0;
             this.classList.add('is-closing');
-            const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (innerWidth <= 860 ? 200 : 160);
-            timer = setTimeout(() => { this.classList.remove('is-closing'); this.setAttribute('hidden', ''); timer = null; }, ms);
+            if (custom) this.classList.add('is-zoom-closing');
+            const ms = custom || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (innerWidth <= 860 ? 200 : 160));
+            timer = setTimeout(() => { this.classList.remove('is-closing', 'is-zoom-closing'); this.setAttribute('hidden', ''); timer = null; }, ms);
           } else {
             if (timer) { clearTimeout(timer); timer = null; }
-            this.classList.remove('is-closing'); this.removeAttribute('hidden');
+            this.classList.remove('is-closing', 'is-zoom-closing'); this.removeAttribute('hidden');
           }
         }
       });
@@ -8306,6 +8421,27 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
     document.querySelectorAll(CU).forEach(el => { const p = parseNum(el.textContent); if (p) CU_TXT.set(el, p.v); });
     glideAll();
     addEventListener('resize', glideAll);
+
+    // ---------- 6) กดแล้วยุบ (ใช้ property scale แยกจาก transform เดิมของแต่ละปุ่ม) ----------
+    const PRESS = '.ticket, .wall-tile, .wr-click, .tp-click, .mode-card, .poster-opt, .ws-btn, button, .pill';
+    const PRESS_SKIP = '.has-glider > *, .page-tab, .glider, .toast, [disabled]';
+    const BIG = '.ticket, .wall-tile, .wr-click, .tp-click, .mode-card, .poster-opt';
+    document.addEventListener('touchstart', () => {}, { passive: true }); // ให้ iOS ใช้สถานะกดได้
+    document.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || !e.target.closest) return;
+      const el = e.target.closest(PRESS);
+      if (!el || el.matches(PRESS_SKIP) || !('scale' in el.style)) return;
+      const s = el.matches(BIG) ? .97 : .94;
+      if (el._press) el._press.cancel();
+      el._press = el.animate({ scale: ['1', String(s)] }, { duration: 110, easing: 'ease-out', fill: 'forwards' });
+      const up = () => {
+        removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        const p = el._press; el._press = null;
+        el.animate({ scale: [String(s), '1.012', '1'] }, { duration: 340, easing: EASE });
+        if (p) p.cancel();
+      };
+      addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    }, { passive: true });
 
     // ---------- 5) เปลี่ยนหน้า: หน้าเก่าจางออก ----------
     const NAV_SEC = { summary:'view-summary', cast:'view-cast', top:'view-top', wrapped:'view-wrapped', mode:'view-mode', users:'view-users' };
