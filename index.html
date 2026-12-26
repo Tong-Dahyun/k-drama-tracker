@@ -3324,6 +3324,68 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
 @media (prefers-reduced-motion: reduce) {
   .toast, .toast.hiding, .toast > span:last-child, .toast-icon { animation-duration:.01s !important; }
 }
+/* ===== Cast แบบ Spotlight + อันดับ ===== */
+#view-cast .cast-overview, #view-cast > .chart-card { display:none !important; }
+.cv-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:6px 0 18px; }
+.cv-title { margin:0; font:800 2rem/1 'Anuphan','Inter',sans-serif; letter-spacing:-.01em; color:var(--text); }
+.cv-title b { color:var(--red); }
+.cv-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.cv-chip { padding:6px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--border); font:600 .8rem 'Anuphan',sans-serif; color:var(--text-soft); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cv-chip b { font-family:'Inter','Anuphan',sans-serif; color:var(--text); margin-right:4px; }
+.cv-chip.fav b { color:var(--red); }
+.cv-empty { padding:40px 0; text-align:center; color:var(--text-dim); }
+.c1-hero { position:relative; isolation:isolate; overflow:hidden; border-radius:24px; background:#0e0e11; color:#fff; padding:28px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center; min-height:270px; cursor:pointer; }
+.c1-bg { position:absolute; inset:-40px; z-index:-2; background-size:cover; background-position:center; filter:blur(36px) saturate(1.4); opacity:.55; }
+.c1-hero::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(10,10,12,.92) 0%, rgba(10,10,12,.7) 55%, rgba(10,10,12,.35)); }
+.c1-rank { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; background:var(--red); font:800 .74rem 'Inter','Anuphan',sans-serif; color:#fff; }
+.c1-name { margin:14px 0 6px; font:800 2.6rem/1.15 'Anuphan',sans-serif; overflow-wrap:anywhere; }
+.c1-meta { display:flex; flex-wrap:wrap; gap:18px; margin-top:14px; }
+.c1-meta div { font:500 .78rem 'Anuphan',sans-serif; color:rgba(255,255,255,.65); }
+.c1-meta b { display:block; font:800 1.5rem 'Inter','Anuphan',sans-serif; color:#fff; }
+.c1-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; }
+.c1-tags span { padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.12); font:600 .74rem 'Anuphan',sans-serif; }
+.c1-fan { display:flex; padding:0 18px 0 34px; }
+.c1-fan > div { width:110px; flex:0 0 110px; margin-left:-34px; transform:rotate(var(--r)) translateY(var(--y)); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.c1-fan .wr-poster-img { border:none; box-shadow:0 16px 34px rgba(0,0,0,.55); background:linear-gradient(160deg,#2a2a30,#121216); color:rgba(255,255,255,.4); }
+.c1-duo { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.c1-mid { display:flex; align-items:center; gap:18px; padding:18px; border-radius:20px; background:var(--surface); border:1px solid var(--border); min-width:0; cursor:pointer; transition:border-color .2s; }
+.c1-mid .no { font:900 2.4rem 'Inter',sans-serif; color:var(--text-dim); width:44px; flex:0 0 44px; }
+.c1-mid .nm { font:800 1.25rem 'Anuphan',sans-serif; color:var(--text); overflow-wrap:anywhere; } .c1-mid .sb { font-size:.8rem; color:var(--text-soft); margin-top:4px; }
+.c1-stack { display:flex; margin-left:auto; padding-left:14px; } .c1-stack > div { width:46px; flex:0 0 46px; margin-left:-14px; } .c1-stack .wr-poster-img { border:2px solid var(--surface); border-radius:7px; font-size:.7rem; }
+.cv-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:24px 0 12px; }
+.cv-tools .cast-search-row { margin:0; }
+.cv-sort { display:flex; align-items:center; gap:4px; margin-left:auto; flex-wrap:wrap; }
+.cv-sort span { font:600 .76rem 'Anuphan',sans-serif; color:var(--text-dim); margin-right:4px; }
+.cv-sort button { border:1px solid var(--border); background:var(--surface); color:var(--text-soft); padding:5px 11px; border-radius:999px; font:600 .76rem 'Inter','Anuphan',sans-serif; cursor:pointer; }
+.cv-sort button.on { background:var(--red); border-color:var(--red); color:#fff; }
+.c1-list { display:flex; flex-direction:column; gap:8px; }
+.c1-row { display:grid; grid-template-columns:40px minmax(150px,1.1fr) minmax(0,1.6fr) minmax(140px,.9fr) auto; align-items:center; gap:18px; padding:10px 16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); cursor:pointer; transition:border-color .2s, background-color .2s; }
+.c1-row.sel, .c1-mid.sel { border-color:var(--red); background:color-mix(in srgb, var(--red) 7%, var(--surface)); }
+.c1-row .no { font:800 .95rem 'Inter',sans-serif; color:var(--text-dim); text-align:center; }
+.c1-row .nm { font:700 .95rem 'Anuphan',sans-serif; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.c1-row .nm small { display:block; font-weight:500; font-size:.72rem; color:var(--text-dim); margin-top:2px; overflow:hidden; text-overflow:ellipsis; }
+.c1-row .nm mark { background:color-mix(in srgb, var(--red) 30%, transparent); color:inherit; border-radius:3px; padding:0 1px; }
+.c1-strip { display:flex; gap:5px; overflow:hidden; min-width:0; } .c1-strip > div { width:34px; flex:0 0 34px; } .c1-strip .wr-poster-img { border-radius:5px; font-size:.6rem; }
+.c1-bar { display:flex; flex-direction:column; gap:5px; min-width:0; } .c1-bar em { font:700 .8rem 'Inter','Anuphan',sans-serif; font-style:normal; color:var(--text); } .c1-bar em small { color:#ff4d6d; font-weight:600; margin-left:6px; }
+.c1-bar u { height:6px; border-radius:3px; background:var(--surface-soft); overflow:hidden; display:flex; text-decoration:none; } .c1-bar u s { display:block; height:100%; text-decoration:none; }
+.c1-yrs { display:flex; gap:4px; justify-content:flex-end; }
+.c1-yrs i { width:24px; height:24px; border-radius:6px; background:var(--surface-soft); font:700 .62rem 'Inter',sans-serif; font-style:normal; display:flex; align-items:center; justify-content:center; color:#fff; }
+.c1-yrs i.on { cursor:pointer; } .c1-yrs i.sel { box-shadow:0 0 0 2px var(--text); }
+.cv-yrlab { display:flex; gap:4px; justify-content:flex-end; } .cv-yrlab span { width:24px; text-align:center; font:600 .56rem 'Inter',sans-serif; color:var(--text-dim); }
+.c1-more { text-align:center; padding:14px; font-size:.8rem; color:var(--text-dim); }
+@media (hover:hover) and (pointer:fine) {
+  .c1-row:hover, .c1-mid:hover { border-color:color-mix(in srgb, var(--red) 60%, var(--border)); }
+  .c1-hero:hover .c1-fan > div { transform:rotate(calc(var(--r) * 1.6)) translateY(calc(var(--y) * 1.4)); }
+  .c1-yrs i.on:hover { box-shadow:0 0 0 2px var(--red); }
+}
+@media (max-width:860px) {
+  .cv-title { font-size:1.6rem; }
+  .c1-hero { grid-template-columns:1fr; padding:20px; min-height:0; } .c1-name { font-size:1.8rem; }
+  .c1-fan { order:-1; justify-content:center; padding:0 0 0 30px; } .c1-fan > div { width:78px; flex-basis:78px; margin-left:-26px; }
+  .c1-duo { grid-template-columns:1fr; gap:10px; } .c1-mid { padding:14px; } .c1-mid .no { font-size:1.8rem; width:34px; flex-basis:34px; }
+  .c1-row { grid-template-columns:28px minmax(0,1fr) 104px; gap:10px; padding:10px 12px; } .c1-strip, .c1-yrs { display:none; }
+  .cv-sort { margin-left:0; } .cv-tools .cast-search-row { flex:1 1 100%; }
+}
 </style>
 </head>
 <body>
@@ -3607,6 +3669,7 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
           <button class="pill" id="castSlicerVariety" data-summary-type="variety">Variety</button>
         </div>
 
+        <div class="cv" id="castV1"></div>
         <!-- ภาพรวม: การ์ดตัวเลข 2 ใบ + โดนัท 2 ใบ (จอคอมเรียง 4 ใบในแถวเดียว) -->
         <div class="cast-overview">
             <div class="summary-grid-2">
@@ -6680,6 +6743,11 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
   }
 
   function highlightCastBars() {  // ไฮไลต์แถว/ช่องที่เลือกในตาราง
+    const v1 = document.getElementById('castV1');
+    if (v1) {
+      v1.querySelectorAll('.sel').forEach(el => el.classList.remove('sel'));
+      if (selectedCast) v1.querySelectorAll('[data-cast]').forEach(el => { if (el.dataset.cast !== selectedCast) return; el.classList.add('sel'); if (selectedCastYear) el.querySelector(`.c1-yrs i[data-year="${selectedCastYear}"]`)?.classList.add('sel'); });
+    }
     const tbl = document.getElementById('castMatrix'); if (!tbl) return;
     tbl.querySelectorAll('tr.sel').forEach(r => r.classList.remove('sel'));
     tbl.querySelectorAll('td.v.sel').forEach(c => c.classList.remove('sel'));
@@ -6692,6 +6760,7 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
 
   function renderCastStackedChart(opts) {
     opts = opts || {};
+    if (document.getElementById('castV1')) { renderCastV1(opts); return; }
     const tbl = document.getElementById('castMatrix'), wrap = document.getElementById('castMatrixWrap');
     const emptyEl = document.getElementById('castStackedEmpty'), loadEl = document.getElementById('castLoadMore');
     const noteEl = document.getElementById('castStackedNote'), countEl = document.getElementById('castCount');
@@ -6789,6 +6858,121 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
   document.getElementById('castMatrix')?.addEventListener('click', e => onCastMatrixPick(e.target));
   document.getElementById('castMatrix')?.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCastMatrixPick(e.target); }
+  });
+
+  // ============================================================
+  // Cast แบบ Spotlight + อันดับ (แทนการ์ดตัวเลข/โดนัท/ตารางเดิม — ฟังก์ชันค้นหา/โหลดเพิ่ม/แผงรายชื่อเรื่องใช้ของเดิม)
+  // ============================================================
+  function castV1Data() {
+    const list = getSummaryShows(castTypeFilter), map = new Map(), years = new Set();
+    list.forEach(s => {
+      const y = Number(s.year) || 0; if (y) years.add(y);
+      splitCast(s.cast).forEach(c => { if (!c) return; if (!map.has(c)) map.set(c, []); map.get(c).push(s); });
+    });
+    const ys = [...years].sort((a, b) => a - b);
+    const cnt = a => { const m = new Map(); a.forEach(x => m.set(x, (m.get(x) || 0) + 1)); return [...m.entries()].sort((p, q) => q[1] - p[1]).map(e => e[0]); };
+    const all = [...map.entries()].map(([name, arr]) => {
+      arr.sort((a, b) => (b.watchedDate || 0) - (a.watchedDate || 0));
+      const yc = {}; arr.forEach(s => { const y = Number(s.year) || 0; if (y) yc[y] = (yc[y] || 0) + 1; });
+      const yk = Object.keys(yc).map(Number).sort((a, b) => a - b);
+      return { name, arr, n: arr.length, liked: arr.filter(s => s.liked).length, yc, y0: yk[0], y1: yk[yk.length - 1], g: cnt(arr.flatMap(s => s.genres || [])).slice(0, 3) };
+    }).sort((a, b) => b.n - a.n || b.liked - a.liked || a.name.localeCompare(b.name, 'th'));
+    all.forEach((r, i) => r.rank = i + 1);
+    return { shows: list, all, years: ys };
+  }
+  let castV1Shown = 0;
+  function renderCastV1(opts) {
+    opts = opts || {};
+    const root = document.getElementById('castV1'); if (!root) return;
+    if (!root.dataset.built) {
+      root.innerHTML = `<div id="castV1Top"></div><div class="cv-tools" id="castV1Tools"><div class="cv-sort" id="castV1Sort" role="group" aria-label="เรียงตาม"></div></div>
+        <div class="cv-yrlab-wrap" id="castV1YrLab"></div><div class="c1-list" id="castV1List"></div><div class="c1-more" id="castV1More" hidden>กำลังโหลดเพิ่ม…</div>`;
+      const sr = document.querySelector('#view-cast .cast-search-row');   // ช่องค้นหาเดิม (มี event ครบ) ย้ายมาไว้ที่นี่ครั้งเดียว
+      if (sr) document.getElementById('castV1Tools').prepend(sr);
+      root.dataset.built = '1';
+    }
+    const top = document.getElementById('castV1Top'), tools = document.getElementById('castV1Tools'), sortEl = document.getElementById('castV1Sort');
+    const listEl = document.getElementById('castV1List'), moreEl = document.getElementById('castV1More'), labEl = document.getElementById('castV1YrLab');
+    if (!diaryLoaded) { top.innerHTML = '<p class="cv-empty">กำลังโหลดข้อมูล…</p>'; tools.hidden = true; listEl.innerHTML = ''; moreEl.hidden = true; return; }
+    const d = castV1Data();
+    const E = escAttr, q = castQuery.trim(), ql = q.toLowerCase();
+    if (!d.all.length) { top.innerHTML = `<div class="cv-head"><h2 class="cv-title">My <b>Cast</b></h2></div><p class="cv-empty">ยังไม่มีข้อมูลนักแสดง</p>`; tools.hidden = true; listEl.innerHTML = ''; labEl.innerHTML = ''; moreEl.hidden = true; return; }
+    tools.hidden = false;
+    const img = s => /^https?:\/\//i.test(s.poster || '');
+    const span = r => r.y0 ? (r.y0 === r.y1 ? `${r.y0}` : `${r.y0}–${r.y1}`) : '—';
+    const listMode = !!q || !!castSortYear;
+    let rows = d.all.filter(r => q ? r.name.toLowerCase().includes(ql) : r.n >= MIN_CAST_SHOWS);
+    if (castSortYear) rows = rows.slice().sort((a, b) => (b.yc[castSortYear] || 0) - (a.yc[castSortYear] || 0) || a.rank - b.rank);
+    const listRows = listMode ? rows : rows.slice(3);
+    const fresh = !opts.keepScroll || !listEl.children.length;
+
+    if (fresh) {
+      const reg = d.all.filter(r => r.n >= MIN_CAST_SHOWS).length, likedA = d.all.filter(r => r.liked > 0).length, fav = getFavoriteCastActor();
+      let h = `<div class="cv-head"><h2 class="cv-title">My <b>Cast</b></h2><div class="cv-chips">
+        <span class="cv-chip"><b>${d.all.length}</b>นักแสดงทั้งหมด</span><span class="cv-chip"><b>${reg}</b>ขาประจำ (≥${MIN_CAST_SHOWS} เรื่อง)</span>
+        <span class="cv-chip"><b>${Math.round(likedA / d.all.length * 100)}%</b>เคยถูกใจ</span>${fav ? `<span class="cv-chip fav" title="ถูกใจ ${fav.liked}/${fav.total} เรื่อง"><b>♥</b>คนโปรด ${E(fav.name)} · ${Math.round(fav.ratio * 100)}%</span>` : ''}</div></div>`;
+      if (!listMode) {
+        const t = d.all[0], fan = t.arr.filter(img).slice(0, 5), fanList = fan.length ? fan : t.arr.slice(0, 3), mid = (fanList.length - 1) / 2;
+        const bg = (t.arr.find(img) || {}).poster || '';
+        h += `<div class="c1-hero" data-cast="${E(t.name)}" role="button" tabindex="0" title="ดูรายชื่อเรื่องของ ${E(t.name)}">
+          ${bg ? `<div class="c1-bg" style="background-image:url(${E(bg.replace(/["'()\s\\]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')))})"></div>` : ''}
+          <div><span class="c1-rank">#1 นักแสดงที่เจอบ่อยที่สุด</span><div class="c1-name">${E(t.name)}</div>
+          <div class="c1-meta"><div><b>${t.n}</b>เรื่องที่ดู</div><div><b>${t.liked}</b>เรื่องที่ถูกใจ</div><div><b>${span(t)}</b>ช่วงปีที่เจอ</div></div>
+          ${t.g.length ? `<div class="c1-tags">${t.g.map(g => `<span>${E(g)}</span>`).join('')}</div>` : ''}</div>
+          <div class="c1-fan" aria-hidden="true">${fanList.map((s, i) => `<div style="--r:${((i - mid) * 6).toFixed(1)}deg;--y:${(Math.abs(i - mid) * 10).toFixed(0)}px">${wrPoster(s)}</div>`).join('')}</div></div>`;
+        const duo = d.all.slice(1, 3);
+        if (duo.length) h += `<div class="c1-duo">${duo.map(x => `<div class="c1-mid" data-cast="${E(x.name)}" role="button" tabindex="0"><span class="no">${x.rank}</span>
+          <div style="min-width:0"><div class="nm">${E(x.name)}</div><div class="sb">${x.n} เรื่อง · ถูกใจ ${x.liked} · ${span(x)}</div></div>
+          <div class="c1-stack" aria-hidden="true">${(x.arr.filter(img).length ? x.arr.filter(img) : x.arr).slice(0, 4).map(s => `<div>${wrPoster(s)}</div>`).join('')}</div></div>`).join('')}</div>`;
+      }
+      top.innerHTML = h;
+      sortEl.innerHTML = d.years.length > 1 ? `<span>เรียงตาม</span><button type="button" data-sort="" class="${castSortYear ? '' : 'on'}">รวม</button>${d.years.map(y => `<button type="button" data-sort="${y}" class="${castSortYear === y ? 'on' : ''}">${y}</button>`).join('')}` : '';
+      labEl.innerHTML = innerWidth > 860 && listRows.length ? `<div class="c1-row" style="background:none;border:none;padding-top:0;padding-bottom:0;cursor:default"><span></span><span></span><span></span><span></span><div class="cv-yrlab">${d.years.map(y => `<span>${String(y).slice(2)}</span>`).join('')}</div></div>` : '';
+      listEl.innerHTML = ''; castV1Shown = 0;
+    }
+    const countEl = document.getElementById('castCount');
+    if (countEl) countEl.innerHTML = q ? `พบ <b>${rows.length}</b> คน` : `ทั้งหมด <b>${rows.length}</b> คน`;
+    if (!listRows.length) {
+      listEl.innerHTML = q ? `<p class="cv-empty">ไม่พบนักแสดงชื่อ “${E(q)}” ในเรื่องที่ดูแล้ว</p>` : ''; moreEl.hidden = true; labEl.innerHTML = ''; return;
+    }
+    const target = Math.min(listRows.length, Math.max(castShowCount, CAST_PAGE));
+    const mx = d.all[0].n;
+    const hl = name => { const t = E(name); if (!q) return t; const i = name.toLowerCase().indexOf(ql); if (i < 0) return t; return E(name.slice(0, i)) + '<mark>' + E(name.slice(i, i + q.length)) + '</mark>' + E(name.slice(i + q.length)); };
+    const yMax = r => Math.max(1, ...Object.values(r.yc));
+    const html = listRows.slice(castV1Shown, target).map(x => `<div class="c1-row" data-cast="${E(x.name)}" role="button" tabindex="0" title="${E(x.name)} — ดูแล้ว ${x.n} เรื่อง">
+      <span class="no">${x.rank}</span><div class="nm">${hl(x.name)}<small>${x.g.slice(0, 2).map(E).join(' · ') || '&nbsp;'}</small></div>
+      <div class="c1-strip">${x.arr.slice(0, 8).map(s => `<div class="wr-click" data-show="${E(s.title)}" title="${E(s.title)}">${wrPoster(s)}</div>`).join('')}</div>
+      <div class="c1-bar"><em>${x.n} เรื่อง<small>♥ ${x.liked}</small></em><u><s style="width:${(x.liked / mx * 100).toFixed(1)}%;background:var(--red)"></s><s style="width:${((x.n - x.liked) / mx * 100).toFixed(1)}%;background:color-mix(in srgb, var(--red) 32%, var(--surface-soft))"></s></u></div>
+      <div class="c1-yrs">${d.years.map(y => { const n = x.yc[y] || 0; return `<i class="${n ? 'on' : ''}" ${n ? `data-year="${y}" title="${E(x.name)} · ปี ${y}: ${n} เรื่อง" style="background:color-mix(in srgb, var(--red) ${Math.round(28 + n / yMax(x) * 72)}%, var(--surface-soft))"` : `title="ปี ${y}: 0"`}>${n || ''}</i>`; }).join('')}</div></div>`).join('');
+    listEl.insertAdjacentHTML('beforeend', html);
+    castV1Shown = target;
+    moreEl.hidden = castV1Shown >= listRows.length;
+    highlightCastBars();
+    castV1Observe();
+  }
+  let castV1IO = null;
+  function castV1Observe() {
+    const moreEl = document.getElementById('castV1More'); if (!moreEl || !('IntersectionObserver' in window)) return;
+    if (castV1IO) castV1IO.disconnect();
+    castV1IO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !moreEl.hidden) loadMoreCast(); }, { rootMargin: '400px 0px' });
+    castV1IO.observe(moreEl);
+    // ถ้าเพิ่มแล้วยังเห็นแถบ "โหลดเพิ่ม" อยู่ (หน้าจอสูง) ให้โหลดต่อเลย
+    if (!moreEl.hidden && moreEl.getClientRects().length && moreEl.getBoundingClientRect().top < innerHeight + 400) requestAnimationFrame(loadMoreCast);
+  }
+  document.getElementById('castV1')?.addEventListener('click', e => {
+    const sb = e.target.closest('[data-sort]');
+    if (sb) { const y = Number(sb.dataset.sort) || null; castSortYear = y; castShowCount = CAST_PAGE; renderCastV1(); return; }
+    const sh = e.target.closest('[data-show]');
+    if (sh) { const s = shows.find(x => x.title === sh.dataset.show); if (s) openSynopsisModal(s); return; }
+    const host = e.target.closest('[data-cast]'); if (!host) return;
+    const yc = e.target.closest('.c1-yrs i[data-year]');
+    const actor = host.dataset.cast, year = yc ? Number(yc.dataset.year) : null;
+    if (selectedCast === actor && selectedCastYear === year) { selectedCast = null; selectedCastYear = null; selectedCastSource = null; }
+    else { selectedCast = actor; selectedCastYear = year; selectedCastSource = 'matrix'; }
+    highlightCastBars(); renderCastTable();
+  });
+  document.getElementById('castV1')?.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-cast]')) { e.preventDefault(); e.target.click(); }
   });
 
   function renderCastTable() {
@@ -8437,7 +8621,7 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
     renderDropped = flipped(renderDropped, gridDropped);
 
     // ---------- 3) โผล่ตอนเลื่อนถึง + 4) ตัวเลขวิ่ง ----------
-    const RV = '#view-summary :is(.summary-card, .chart-card), #view-cast :is(.summary-card, .chart-card), #view-wrapped :is(.wr-hero, .wr-t), #view-top :is(.tp-head, .v1-hero, .v1-mid, .v1-grid > *)';
+    const RV = '#view-summary :is(.summary-card, .chart-card), #view-cast :is(.c1-hero, .c1-mid), #view-wrapped :is(.wr-hero, .wr-t), #view-top :is(.tp-head, .v1-hero, .v1-mid, .v1-grid > *)';
     const CU = '.summary-value, .donut-center-value, .wr-total, .wr-value, .wr-mid .n';
     const CU_TXT = new WeakMap();
     const numNode = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) return n; return null; };
