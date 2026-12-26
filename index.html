@@ -3169,7 +3169,7 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
 }
 
 /* ===== เปลี่ยนหน้า: หน้าเก่าจางออก หน้าใหม่เลื่อนขึ้น ===== */
-.view-section.vs-leaving { display:block !important; position:absolute; pointer-events:none; z-index:0; animation:vsOut .2s ease forwards !important; }
+.view-section.vs-leaving { display:block !important; position:fixed; pointer-events:none; z-index:0; animation:vsOut .2s ease forwards !important; }
 @keyframes vsOut { from { opacity:1; } to { opacity:0; } }
 
 /* ===== Year in Review แบบเล่าเรื่อง (มือถือ) ===== */
@@ -7351,10 +7351,12 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
     const watchedEpNum=Math.max(0,parseInt(document.getElementById('editWatchedEp').value,10)||0);
     const rankRaw=parseInt(document.getElementById('editRank').value,10);
     const rankNum=(rankRaw>=1&&rankRaw<=10)?rankRaw:0;
+    const wasLiked=source!=='pending'&&!!(shows.find(s=>s.title===originalTitle)||{}).liked;
     closeEditModal();
     if(source==='pending'){pending=pending.map(p=>p.title===originalTitle?{...p,title:newTitle,type,year,genres,episodes,finished,cast:castStr,synopsis:synopsisStr,poster:posterStr,platform:platformStr,watchedEp:watchedEpNum}:p);populateFiltersPending();renderPending();updateStatsPending();}
     else{shows=shows.map(s=>s.title===originalTitle?{...s,title:newTitle,type,year,genres,episodes,liked,cast:castStr,synopsis:synopsisStr,poster:posterStr,platform:platformStr,rank:rankNum}:s);populateFilters();render();updateStats();}
     showToast(`บันทึกการแก้ไข "${newTitle}" แล้ว`);
+    if(source!=='pending'&&liked&&!wasLiked) setTimeout(()=>window.__likeBurst&&window.__likeBurst(newTitle),280);
     if(source!=='pending' && rankNum){const dup=shows.find(x=>x.type==='series'&&x.rank===rankNum&&x.title!==newTitle);if(dup) setTimeout(()=>showToast(`อันดับ ${rankNum} ซ้ำกับ "${dup.title}" — ไปเคลียร์อันดับของเรื่องใดเรื่องหนึ่งด้วยนะ`,'info'),600);}
     if(!APPS_SCRIPT_URL.trim()) return;
     try {
@@ -7927,6 +7929,101 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
 
 
   // ============================================================
+  // มือถือ: ปัดลงเพื่อปิดหน้าต่างที่เด้งจากด้านล่าง
+  // ============================================================
+  (function () {
+    const mq = matchMedia('(max-width: 860px)');
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function sheetOf(t) {
+      const ov = t.closest('.modal-overlay');
+      if (ov && !ov.hidden) { const box = ov.querySelector('.modal-box'); return box && box.contains(t) ? { el: box, close: () => ov.click(), ov } : null; }
+      const fs = t.closest('#filterSheet'); if (fs && !fs.hidden) return { el: fs, close: () => document.getElementById('filterSheetDim').click(), dim: document.getElementById('filterSheetDim') };
+      const rs = t.closest('#resultSheet'); if (rs && !rs.hidden) return { el: rs, close: () => document.getElementById('resultSheetClose').click(), dim: document.getElementById('resultSheetDim') };
+      return null;
+    }
+    function scrolledInside(t, root) {
+      for (let n = t; n && n !== root.parentElement; n = n.parentElement) {
+        if (n.scrollTop > 0) { const oy = getComputedStyle(n).overflowY; if (oy === 'auto' || oy === 'scroll') return true; }
+      }
+      return false;
+    }
+    let d = null;
+    document.addEventListener('touchstart', e => {
+      if (!mq.matches || e.touches.length !== 1) return;
+      const t = e.target; if (t.closest('input, textarea, select')) return;
+      const s = sheetOf(t); if (!s) return;
+      const r = s.el.getBoundingClientRect(), y0 = e.touches[0].clientY;
+      const inGrab = y0 - r.top < 56;
+      if (!inGrab && scrolledInside(t, s.el)) return;   // เนื้อหาเลื่อนอยู่ ให้เลื่อนเนื้อหาตามปกติ
+      d = { s, x0: e.touches[0].clientX, y0, t0: performance.now(), dy: 0, on: false, h: r.height, last: [] };
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (!d) return;
+      const x = e.touches[0].clientX, y = e.touches[0].clientY, dx = x - d.x0, dy = y - d.y0;
+      if (!d.on) {
+        if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
+        if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { d = null; return; }   // ปัดขึ้น/ข้าง = ไม่ใช่การปิด
+        d.on = true; d.s.el.style.transition = 'none';
+        d.s.el.getAnimations().forEach(a => { if (a.animationName) a.finish(); });
+      }
+      e.preventDefault();
+      d.dy = dy;
+      d.last.push([performance.now(), dy]); if (d.last.length > 5) d.last.shift();
+      d.s.el.style.translate = `0 ${Math.max(0, dy)}px`;
+      const k = Math.max(0, 1 - dy / (d.h * 1.4));
+      if (d.s.ov) d.s.ov.style.backgroundColor = `rgba(0,0,0,${(.7 * k).toFixed(3)})`;
+      if (d.s.dim) d.s.dim.style.opacity = k.toFixed(3);
+    }, { passive: false });
+    const end = () => {
+      if (!d) return; const g = d; d = null;
+      if (!g.on) return;
+      const a = g.last[0], b = g.last[g.last.length - 1];
+      const v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;   // px/ms
+      const el = g.s.el, reset = () => { el.style.translate = ''; el.style.transition = ''; if (g.s.ov) g.s.ov.style.backgroundColor = ''; if (g.s.dim) g.s.dim.style.opacity = ''; };
+      if (g.dy > Math.min(140, g.h * .28) || v > .55) {
+        if (g.s.ov && g.s.ov.id === 'synopsisModalOverlay') g.s.ov._noZoom = true;
+        el.style.transition = RM ? 'none' : 'translate .2s cubic-bezier(.4,0,1,1)';
+        el.style.translate = `0 ${g.h + 40}px`;
+        setTimeout(() => { g.s.close(); setTimeout(reset, 260); }, RM ? 0 : 190);
+      } else {
+        el.style.transition = RM ? 'none' : 'translate .38s cubic-bezier(.2,.9,.3,1.15)';
+        el.style.translate = '0 0';
+        if (g.s.ov) g.s.ov.style.backgroundColor = ''; if (g.s.dim) g.s.dim.style.opacity = '';
+        setTimeout(reset, 400);
+      }
+    };
+    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  })();
+
+  // ============================================================
+  // จำตำแหน่งเลื่อนของแต่ละแท็บ: สลับไปหน้าอื่นแล้วกลับมาจะอยู่ตรงเดิม
+  // ============================================================
+  (function () {
+    const mem = new Map();
+    let token = 0;
+    document.addEventListener('click', e => {
+      const tab = e.target.closest && e.target.closest('.page-tabs-sub > .page-tab[data-nav]'); if (!tab) return;
+      const cur = document.querySelector('.page-tabs-sub > .page-tab.active[data-nav]');
+      if (cur) mem.set(cur.dataset.nav, scrollY);
+      const my = ++token;
+      if (cur === tab) return;                       // กดแท็บเดิมซ้ำ = กลับขึ้นบนสุด (เหมือนเดิม)
+      const y = mem.get(tab.dataset.nav) || 0;
+      if (y < 40) return;
+      // รอให้หน้าใหม่วาดเสร็จ (บางหน้ารอโหลดข้อมูล) แล้วค่อยเลื่อนกลับ
+      let stop = false; const halt = () => { stop = true; };
+      addEventListener('wheel', halt, { once: true, passive: true }); addEventListener('touchmove', halt, { once: true, passive: true });
+      const t0 = performance.now();
+      const tryIt = () => {
+        if (stop || my !== token) return;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        if (max >= y - 4) { window.scrollTo(0, y); return; }
+        if (performance.now() - t0 < 2500) requestAnimationFrame(tryIt); else window.scrollTo(0, Math.max(0, max));
+      };
+      setTimeout(() => requestAnimationFrame(tryIt), 0);
+    }, true);
+  })();
+
+  // ============================================================
   // ตั๋ว → หน้าต่างเรื่องย่อ: ขยายออกจากตั๋วที่กด และหดกลับตอนปิด (แบบการ์ด App Store)
   // ============================================================
   (function () {
@@ -7998,7 +8095,7 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
       else if (hasUrl) { let done = false; const fin = () => { if (!done) { done = true; requestAnimationFrame(go); } }; img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true }); setTimeout(fin, 160); }
       else requestAnimationFrame(go);
     };
-    synopsisModalOverlay._onClose = () => { const ms = run(false); src = null; return ms; };
+    synopsisModalOverlay._onClose = () => { if (synopsisModalOverlay._noZoom) { synopsisModalOverlay._noZoom = false; src = null; return 0; } const ms = run(false); src = null; return ms; };
   })();
 
   // ============================================================
@@ -8422,6 +8519,33 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
     glideAll();
     addEventListener('resize', glideAll);
 
+    // ---------- 7) หัวใจเด้งตอนเพิ่งเปลี่ยนเป็น "ชอบ" ในหน้าแก้ไข ----------
+    window.__likeBurst = function (title) {
+      const card = [...document.querySelectorAll('#grid > .ticket, #grid > .wall-tile')].find(el => keyOf(el) === title);
+      if (!card) return;
+      const target = card.querySelector('.stamp, .wt-like') || card;
+      const r = target.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      target.animate({ scale: ['1', '1.38', '.9', '1.06', '1'] }, { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      const fx = document.createElement('div');
+      fx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:0;height:0;z-index:480;pointer-events:none;`;
+      const ring = document.createElement('i');
+      ring.style.cssText = 'position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--red);';
+      fx.appendChild(ring);
+      ring.animate([{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+      const N = 12, cols = ['var(--red)', '#ff6b81', '#ffb3c1', 'var(--gold)'];
+      for (let i = 0; i < N; i++) {
+        const p = document.createElement('i'), a = (i / N) * Math.PI * 2 + Math.random() * .3, dist = 34 + Math.random() * 26, sz = 4 + Math.random() * 4;
+        p.style.cssText = `position:absolute;left:${-sz / 2}px;top:${-sz / 2}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${cols[i % cols.length]};`;
+        fx.appendChild(p);
+        p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(.3)`, opacity: 0 }],
+          { duration: 620 + Math.random() * 200, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+      }
+      document.body.appendChild(fx);
+      setTimeout(() => fx.remove(), 950);
+      try { navigator.vibrate && navigator.vibrate(18); } catch (_) {}
+    };
+
     // ---------- 6) กดแล้วยุบ (ใช้ property scale แยกจาก transform เดิมของแต่ละปุ่ม) ----------
     const PRESS = '.ticket, .wall-tile, .wr-click, .tp-click, .mode-card, .poster-opt, .ws-btn, button, .pill';
     const PRESS_SKIP = '.has-glider > *, .page-tab, .glider, .toast, [disabled]';
@@ -8451,11 +8575,9 @@ body.is-scrolled .mobile-topbar { height:48px; box-shadow:0 8px 24px rgba(0,0,0,
       const nextId = NAV_SEC[tab.dataset.nav] || 'view-detail';
       if (cur.id === nextId) return;
       document.querySelectorAll('.view-section.vs-leaving').forEach(x => { x.classList.remove('vs-leaving'); x.style.cssText = x._vsCss || ''; });
-      const par = cur.parentElement; if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
-      const pr = par.getBoundingClientRect(), r = cur.getBoundingClientRect(), cs = getComputedStyle(par);
+      const r = cur.getBoundingClientRect();
       cur._vsCss = cur.style.cssText;
-      cur.style.left = (r.left - pr.left) + 'px'; cur.style.width = r.width + 'px';
-      cur.style.top = (r.top - pr.top - scrollY) + 'px';
+      cur.style.left = r.left + 'px'; cur.style.width = r.width + 'px'; cur.style.top = r.top + 'px';
       cur.classList.add('vs-leaving');
       clearTimeout(cur._vsT);
       cur._vsT = setTimeout(() => { cur.classList.remove('vs-leaving'); cur.style.cssText = cur._vsCss || ''; }, 230);
